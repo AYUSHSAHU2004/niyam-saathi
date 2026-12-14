@@ -156,8 +156,14 @@ def evaluate(node, facts):
     }[node["op"]]()
 
 
+def open_rules(facts):
+    """Pathway rules that apply but that the sources do not settle."""
+    return {r["id"] for r in RULES
+            if r["type"] == "pathway" and r["outcome"]["status"] == "UNRESOLVED" and evaluate(r["condition"], facts)}
+
+
 def decide(facts):
-    """Return a pathway, ESCALATE, or ASK when a fact that matters is missing."""
+    """Return a pathway, ESCALATE when there is none to give, or ASK when a fact that matters is missing."""
     escalations = [evaluate(r["condition"], facts) for r in RULES if r["type"] == "escalate"]
     if True in escalations:
         return "ESCALATE"
@@ -170,9 +176,7 @@ def decide(facts):
             return pathway
         if any(result is None for result, _ in results):
             return "ASK"
-        if (True, "UNRESOLVED") in results:
-            return "ESCALATE"
-    return "ASK"
+    return "ESCALATE" if open_rules(facts) else "ASK"
 
 
 def documents(facts):
@@ -201,6 +205,7 @@ BASE = {
     ({"activities": ["catering"]}, "STATE_LICENCE"),
     ({"activities": ["catering"], "annual_turnover": 500_000_001}, "CENTRAL_LICENCE"),
     ({"activities": ["grain_milling"]}, "STATE_LICENCE"),
+    ({"activities": ["repacking"]}, "REGISTRATION"),
     ({"activities": ["grain_milling"], "annual_turnover": 500_000_001}, "STATE_LICENCE"),
     ({"activities": ["dairy"]}, "REGISTRATION"),
     ({"activities": ["import"]}, "CENTRAL_LICENCE"),
@@ -208,7 +213,14 @@ BASE = {
     ({"special_products": ["packaged_drinking_water"]}, "REGISTRATION"),
     ({"sells_on_own_platform": True}, "CENTRAL_LICENCE"),
     ({"premises_in_multiple_states": True}, "CENTRAL_LICENCE"),
-    ({"supplies_other_states": True}, "ESCALATE"),
+    ({"supplies_other_states": True}, "REGISTRATION"),
+    ({"supplies_other_states": None}, "ASK"),
+    ({"activities": ["canteen"], "annual_turnover": 20_000_000}, "STATE_LICENCE"),
+    ({"activities": ["canteen"], "annual_turnover": 500_000_001}, "ESCALATE"),
+    ({"activities": ["food_vending"], "registered_street_vendor": False, "annual_turnover": 500_000_001}, "ESCALATE"),
+    ({"activities": ["canteen", "retail"], "annual_turnover": 500_000_001}, "CENTRAL_LICENCE"),
+    ({"activities": ["relabelling"], "manufacturers_in_multiple_states": True}, "REGISTRATION"),
+    ({"activities": ["relabelling"]}, "ASK"),
     ({"supplies_other_states": True, "sells_on_own_platform": True}, "CENTRAL_LICENCE"),
     ({"activities": ["hotel"]}, "ESCALATE"),
     ({"premises_location": "railway_station"}, "ESCALATE"),
@@ -225,6 +237,16 @@ def test_pathway(change, expected):
     assert decide({**BASE, **change}) == expected
 
 
+@pytest.mark.parametrize("change, expected", [
+    ({}, set()),
+    ({"supplies_other_states": True}, {"PATH-UNCLEAR-INTERSTATE-SUPPLY"}),
+    ({"activities": ["relabelling"], "manufacturers_in_multiple_states": True}, {"PATH-UNCLEAR-RELABELLER-STATES"}),
+    ({"activities": ["canteen"], "annual_turnover": 500_000_001}, {"PATH-UNCLEAR-LARGE-CANTEEN"}),
+])
+def test_unclear_rules_stay_open_next_to_the_pathway(change, expected):
+    assert open_rules({**BASE, **change}) == expected
+
+
 @pytest.mark.parametrize("has_pan, pan_document", [(True, "pan"), (False, "no_pan_declaration")])
 def test_registration_documents(has_pan, pan_document):
     facts = {**BASE, "premises_address_matches_id": True, "has_pan": has_pan}
@@ -237,14 +259,75 @@ def test_state_licence_documents_for_a_sole_owner_using_municipal_water():
     facts = {**BASE, "annual_turnover": 20_000_000, "legal_form": "proprietorship",
              "uses_water_as_ingredient": True, "water_source": "municipal"}
     assert documents(facts) == {
-        "persons_list", "photo_id_and_address_proof", "premises_proof", "proprietorship_declaration",
-        "pan", "permissions_declaration",
+        "persons_list", "photo_id", "owner_address_proof", "premises_proof", "proprietorship_declaration",
+        "pan", "permissions_declaration", "hygiene_declaration",
         "layout_plan", "unit_photos", "equipment_list", "water_bill", "recall_plan",
     }
 
 
 def test_relabeller_gives_noc_instead_of_unit_documents():
-    facts = {**BASE, "annual_turnover": 20_000_000, "activities": ["relabelling"], "legal_form": "proprietorship"}
+    facts = {**BASE, "annual_turnover": 20_000_000, "activities": ["relabelling"], "legal_form": "proprietorship",
+             "manufacturers_in_multiple_states": False}
     found = documents(facts)
     assert "manufacturer_noc" in found
     assert not found & {"layout_plan", "unit_photos", "equipment_list", "water_test_report"}
+
+
+@pytest.mark.parametrize("food_at_head_office", [True, False])
+def test_factory_documents_follow_the_food_when_there_are_units_in_several_states(food_at_head_office):
+    found = documents({**BASE, "premises_in_multiple_states": True, "head_office_has_food_activity": food_at_head_office})
+    assert ("layout_plan" in found) == food_at_head_office
+    assert "recall_plan" in found
+
+
+def test_units_in_several_states_need_their_own_licences():
+    assert status("DOC-LIC-UNIT-LICENCES", {**BASE, "premises_in_multiple_states": True}) == "APPLICABLE"
+    assert status("DOC-LIC-UNIT-LICENCES", BASE) == "INAPPLICABLE"
+
+
+def test_head_office_without_food_gets_the_conditional_technical_person_rule():
+    facts = {**BASE, "premises_in_multiple_states": True, "head_office_has_food_activity": False}
+    assert status("COND-LIC-TECHNICAL-PERSON", facts) == "INAPPLICABLE"
+    assert status("COND-LIC-TECHNICAL-PERSON-OTHER", facts) == "CONDITIONAL"
+
+
+def status(rule_id, facts):
+    rule = next(r for r in RULES if r["id"] == rule_id)
+    result = evaluate(rule["condition"], {**facts, "pathway": decide(facts)})
+    return "UNRESOLVED" if result is None else rule["outcome"]["status"] if result else "INAPPLICABLE"
+
+
+@pytest.mark.parametrize("activities, rule_id, expected", [
+    (["general_manufacturing"], "COND-LIC-TECHNICAL-PERSON", "APPLICABLE"),
+    (["general_manufacturing"], "COND-LIC-TECHNICAL-PERSON-OTHER", "INAPPLICABLE"),
+    (["catering"], "COND-LIC-TECHNICAL-PERSON", "INAPPLICABLE"),
+    (["catering"], "COND-LIC-TECHNICAL-PERSON-OTHER", "CONDITIONAL"),
+    (["relabelling"], "COND-LIC-RESIDENTIAL-ACCESS-RELABELLER", "CONDITIONAL"),
+    (["vegetable_oil"], "COND-LIC-OIL-LABORATORY", "APPLICABLE"),
+    (["retail"], "COND-LIC-OIL-LABORATORY", "INAPPLICABLE"),
+])
+def test_unclear_conditions_are_conditional_not_hard_rules(activities, rule_id, expected):
+    facts = {**BASE, "activities": activities, "annual_turnover": 20_000_000, "manufacturers_in_multiple_states": False}
+    assert status(rule_id, facts) == expected
+
+
+@pytest.mark.parametrize("change, rule_id, expected", [
+    ({"activities": ["repacking"]}, "DOC-LIC-REPACKER-UNDERTAKING", "CONDITIONAL"),
+    ({}, "DOC-LIC-REPACKER-UNDERTAKING", "INAPPLICABLE"),
+    ({"special_products": ["packaged_drinking_water"]}, "DOC-LIC-BIS", "CONDITIONAL"),
+    ({}, "DOC-LIC-BIS", "INAPPLICABLE"),
+    ({"activities": ["export_manufacturing"]}, "DOC-LIC-EOU-CERTIFICATE", "CONDITIONAL"),
+    ({"activities": ["merchant_export"]}, "DOC-LIC-EOU-CERTIFICATE", "INAPPLICABLE"),
+    ({"activities": ["import"]}, "DOC-LIC-SHARED-WORKSPACE", "CONDITIONAL"),
+    ({"activities": ["food_vending"], "registered_street_vendor": False}, "DOC-LIC-SHARED-WORKSPACE", "INAPPLICABLE"),
+    ({"sells_on_own_platform": True}, "DOC-LIC-SHARED-WORKSPACE", "INAPPLICABLE"),
+    ({"sells_on_own_platform": True, "activities": ["retail"]}, "DOC-LIC-SHARED-WORKSPACE", "CONDITIONAL"),
+])
+def test_conditional_documents(change, rule_id, expected):
+    assert status(rule_id, {**BASE, "annual_turnover": 20_000_000, **change}) == expected
+
+
+@pytest.mark.parametrize("place", ["railway_station", "airport_or_seaport", "central_government"])
+def test_special_premises_are_detected_and_escalated_without_a_pathway(place):
+    facts = {**BASE, "premises_location": place}
+    assert decide(facts) == "ESCALATE" and status("ESC-SPECIAL-PREMISES", facts) == "APPLICABLE"

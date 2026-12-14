@@ -1,0 +1,68 @@
+{
+  "id": "01-registration-namkeen",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "normal"
+  ],
+  "story": "A home-based namkeen maker with a turnover of Rs. 8 lakh sells in one city and has every document.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "activities": [
+      "general_manufacturing"
+    ],
+    "special_products": [
+      "none"
+    ],
+    "annual_turnover": 800000,
+    "premises_address_matches_id": true,
+    "has_pan": true,
+    "has_potable_water": true,
+    "has_waste_disposal": true,
+    "has_insect_screens": true
+  },
+  "openIssues": [],
+  "documentsProvided": [
+    "applicant_photo",
+    "photo_id",
+    "hygiene_declaration",
+    "permissions_declaration",
+    "pan"
+  ],
+  "expected": {
+    "nextStep": "DRAFT",
+    "pathway": "REGISTRATION",
+    "requirements": {
+      "APPLICABLE": [
+        "PATH-REGISTRATION-TURNOVER",
+        "DOC-ALL-PERMISSIONS-DECLARATION",
+        "DOC-REG-PHOTO",
+        "DOC-REG-PHOTO-ID",
+        "DOC-REG-DECLARATION",
+        "COND-REG-WATER",
+        "COND-REG-WASTE",
+        "DOC-REG-PAN",
+        "COND-REG-INSECT-SCREENS"
+      ],
+      "CONDITIONAL": [],
+      "UNRESOLVED": []
+    },
+    "checklist": {
+      "have": [
+        "applicant_photo",
+        "photo_id",
+        "hygiene_declaration",
+        "permissions_declaration",
+        "pan"
+      ],
+      "missing": [],
+      "conditional": []
+    },
+    "issues": [],
+    "escalations": []
+  },
+  "why": "Turnover is under Rs. 1.5 crore and nothing points to a higher pathway."
+}

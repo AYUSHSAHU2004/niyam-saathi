@@ -9,12 +9,20 @@
 # 2. Requirement status:  TRUE -> the rule's status,  FALSE -> INAPPLICABLE,  UNKNOWN -> UNRESOLVED.
 # 3. "escalate" rules come first. If one is TRUE, no pathway is given and the case is escalated.
 #    If one is UNKNOWN, ask for the missing fact first.
-# 4. "pathway" rules: the highest TRUE pathway wins (see pathwayOrder), but only when no rule for a
-#    higher pathway is UNRESOLVED. Rules for lower pathways are then reported as INAPPLICABLE.
-#    UNRESOLVED because of a missing fact -> ask. UNRESOLVED by the rule itself -> escalate.
+# 4. "pathway" rules: the highest TRUE pathway wins (see pathwayOrder).
+#    A rule for a higher pathway is UNKNOWN (missing or conflicting fact): no pathway yet, ask. A TRUE rule for a
+#    lower pathway is then reported as UNRESOLVED.
+#    A rule for a higher pathway is TRUE but its own status is UNRESOLVED (the sources are unclear): still give the
+#    pathway that the facts support, keep that rule UNRESOLVED and escalate only that rule.
+#    Once there is a pathway, all other pathway rules are INAPPLICABLE.
+#    Only an UNRESOLVED rule is TRUE: no pathway, escalate.
 # 5. "document" and "condition" rules run after the pathway is known.
 #    metWhen: if the rule is APPLICABLE and metWhen is FALSE, raise a not_met issue.
-#    appliesWhen: for CONDITIONAL rules, the part that the profile does not cover.
+#    appliesWhen: for CONDITIONAL rules, the part that the profile does not cover. A CONDITIONAL rule never raises
+#    a missing or not_met issue.
+# 6. Each step waits for the one before it. Until then, rules in later steps have no status.
+#
+# Explicit text becomes a rule. If a reading is an interpretation, the rule is CONDITIONAL or UNRESOLVED.
 #
 # Operators: eq, in, gt, lte, contains_any, contains_only
 # review: the source is unclear. REVIEWED means the project owner accepted this reading, NEEDS_REVIEW means it is
@@ -31,7 +39,7 @@ activityGroups:
 documents:
   applicant_photo: {en: Photo of the applicant, hi: आवेदक की फ़ोटो}
   photo_id: {en: Government photo ID, hi: सरकारी फ़ोटो आईडी}
-  photo_id_and_address_proof: {en: Government photo ID and address proof of the owner or authorised signatory, hi: मालिक या अधिकृत व्यक्ति की सरकारी फ़ोटो आईडी और पते का प्रमाण}
+  owner_address_proof: {en: Government address proof of the owner or authorised signatory, hi: मालिक या अधिकृत व्यक्ति के पते का सरकारी प्रमाण}
   business_address_proof: {en: Proof of the business address, hi: बिज़नेस के पते का प्रमाण}
   pan: {en: PAN of the business, hi: बिज़नेस का पैन}
   no_pan_declaration: {en: Declaration that the applicant has no PAN, hi: पैन न होने का घोषणा पत्र}
@@ -53,6 +61,7 @@ documents:
   water_bill: {en: Municipal water supply bill, hi: नगर निगम के पानी का बिल}
   recall_plan: {en: Recall plan, hi: रिकॉल प्लान (सामान वापस मँगाने की योजना)}
   manufacturer_noc: {en: NOC from the manufacturer, hi: निर्माता से एनओसी}
+  repacker_undertaking: {en: "Undertaking on the repacker's letterhead that it is responsible for the product", hi: रीपैकर के लेटरहेड पर वचन पत्र कि प्रोडक्ट की ज़िम्मेदारी उसकी है}
   milk_source_plan: {en: Source or procurement plan for milk, hi: दूध के स्रोत या खरीद की योजना}
   meat_source: {en: Source of raw material for meat, hi: मांस के कच्चे माल का स्रोत}
   local_body_noc: {en: NOC from the municipal corporation or local body, hi: नगर निगम या स्थानीय निकाय से एनओसी}
@@ -60,6 +69,8 @@ documents:
   product_composition: {en: Composition of each product, hi: हर प्रोडक्ट की सामग्री का विवरण}
   product_approval: {en: Product approval from FSSAI headquarters, hi: FSSAI मुख्यालय से प्रोडक्ट अप्रूवल}
   pesticide_report: {en: Pesticide residue report of water, hi: पानी में कीटनाशक अवशेष की रिपोर्ट}
+  bis_licence: {en: "BIS licence, or the letter showing that the BIS application is recorded", hi: "BIS लाइसेंस, या BIS आवेदन दर्ज होने का पत्र"}
+  eou_certificate: {en: Ministry of Commerce certificate for a 100% export oriented unit, hi: 100% एक्सपोर्ट यूनिट के लिए वाणिज्य मंत्रालय का प्रमाण पत्र}
   import_export_code: {en: Import Export Code (IEC), hi: इम्पोर्ट एक्सपोर्ट कोड (IEC)}
   export_declaration: {en: Declaration that export products will not be sold in India, hi: निर्यात के प्रोडक्ट भारत में न बेचने का घोषणा पत्र}
   vehicle_list: {en: List of vehicle registration numbers, hi: वाहनों के रजिस्ट्रेशन नंबर की सूची}
@@ -89,12 +100,15 @@ rules:
 
   - id: ESC-SPECIAL-PREMISES
     type: escalate
-    description: Railway stations, airports, seaports and central government premises have their own authorities and categories.
+    description: >-
+      Railway stations, airports, seaports and central government premises have their own FSSAI authorities and categories.
+      They are outside this journey, so the case is escalated and no pathway is given.
     condition: {field: premises_location, op: in, value: [railway_station, airport_or_seaport, central_government]}
     outcome: {status: APPLICABLE}
     requiredDocuments: []
     citations:
       - {file: foscos-2026-04-02-kob-eligibility.pdf, page: 8, clause: "Central Government Agencies, Airport/Seaport and Railway Stations", quote: "Food Business Activities at premises of Airport/Seaport"}
+      - {file: foscos-2026-04-02-kob-eligibility.pdf, page: 9, clause: Railway Stations, quote: "Central Registration [Railways]"}
       - {file: faq-2022-12-21-licensing.pdf, page: 2, clause: Q9 and Q10, quote: "Who will issue licenses to food business operators under railway premises?"}
 
   - id: ESC-REGISTERED-STREET-VENDOR
@@ -113,11 +127,13 @@ rules:
 
   - id: PATH-CENTRAL-TURNOVER
     type: pathway
-    description: Turnover above Rs. 50 crore needs a central licence. Businesses that only mill grain are the exception.
+    description: >-
+      Turnover above Rs. 50 crore needs a central licence. Businesses that only mill grain are the exception, and canteens
+      and food vending establishments are covered by PATH-UNCLEAR-LARGE-CANTEEN.
     condition:
       all:
         - {field: annual_turnover, op: gt, value: 500000000}
-        - not: {field: activities, op: contains_only, value: [grain_milling]}
+        - not: {field: activities, op: contains_only, value: [grain_milling, canteen, food_vending]}
     outcome: {status: APPLICABLE, pathway: CENTRAL_LICENCE}
     requiredDocuments: []
     citations:
@@ -161,7 +177,7 @@ rules:
 
   - id: PATH-CENTRAL-MULTI-STATE-PREMISES
     type: pathway
-    description: Premises in two or more states need a central licence for the head office. Each unit also needs its own registration or licence.
+    description: Premises in two or more states need a central licence for the head office. DOC-LIC-UNIT-LICENCES covers the units.
     condition: {field: premises_in_multiple_states, op: eq, value: true}
     outcome: {status: APPLICABLE, pathway: CENTRAL_LICENCE}
     requiredDocuments: []
@@ -183,6 +199,41 @@ rules:
       - {file: foscos-2026-04-02-kob-eligibility.pdf, page: 9, clause: Head Office/Registered Office, quote: "food business activities in two or more States/UTs"}
       - {file: faq-2022-12-21-licensing.pdf, page: 5, clause: Q31, quote: "food business premises located in two or more States"}
     review: {status: REVIEWED, item: 2}
+
+  - id: PATH-UNCLEAR-RELABELLER-STATES
+    type: pathway
+    description: >-
+      A relabeller uses manufacturers in two or more states. The 2022 FAQs count those states when deciding the category, but do
+      not say which category results, and the 2026 order replaced the earlier criteria.
+    condition:
+      all:
+        - {field: activities, op: contains_any, value: [relabelling]}
+        - {field: manufacturers_in_multiple_states, op: eq, value: true}
+    outcome: {status: UNRESOLVED, pathway: CENTRAL_LICENCE}
+    requiredDocuments: []
+    questionForAuthority: A relabeller has its office in one state and gets its products made by manufacturers in two or more states. Does it need a central licence because of this, or does its own turnover decide the category?
+    citations:
+      - {file: faq-2022-12-21-licensing.pdf, page: 10, clause: Q71, quote: "the number of States/UTs where third-party manufacturers are located shall be considered"}
+      - {file: order-2026-03-13-turnover-threshold.pdf, page: 1, clause: Paragraph 4, quote: "This supersedes all other earlier orders and regulations with respect to turnover thresholds or criteria"}
+    review: {status: REVIEWED, item: 12}
+
+  - id: PATH-UNCLEAR-LARGE-CANTEEN
+    type: pathway
+    description: >-
+      A canteen or food vending establishment has a turnover above Rs. 50 crore. The order gives it a central licence, but the
+      eligibility sheet lists only a state licence for these kinds of business.
+    condition:
+      all:
+        - {field: annual_turnover, op: gt, value: 500000000}
+        - {field: activities, op: contains_any, value: [canteen, food_vending]}
+        - {field: activities, op: contains_only, value: [grain_milling, canteen, food_vending]}
+    outcome: {status: UNRESOLVED, pathway: CENTRAL_LICENCE}
+    requiredDocuments: []
+    questionForAuthority: A canteen or food vending establishment has a yearly turnover above Rs. 50 crore. Does it need a central licence under the order of 13 March 2026, or a state licence as the Kind of Business eligibility sheet shows?
+    citations:
+      - {file: order-2026-03-13-turnover-threshold.pdf, page: 1, clause: Paragraph 3, quote: "Turnover above 50 Cr"}
+      - {file: foscos-2026-04-02-kob-eligibility.pdf, page: 7, clause: Club/Canteen and Food Vending Establishment, quote: "Annual Turnover more than 1.5 Cr State License"}
+    review: {status: REVIEWED, item: 11}
 
   - id: PATH-STATE-TURNOVER
     type: pathway
@@ -337,14 +388,24 @@ rules:
       - {file: order-2021-03-19-kob-documents.pdf, page: 2, clause: "List A1, item 1", quote: "address and contact details with nomination of authorized signatory"}
       - {file: order-2021-03-19-kob-documents.pdf, page: 3, clause: "List B1, item 1", quote: "contact details with nomination of authorized signatory"}
 
-  - id: DOC-LIC-PHOTO-ID
+  - id: DOC-LIC-DECLARATION
     type: document
-    description: A licence needs the photo ID and address proof of the owner or authorised signatory.
+    description: A licence application needs a self-attested declaration that the business follows the Schedule 4 hygiene practices.
     condition: *licence
     outcome: {status: APPLICABLE}
-    requiredDocuments: [photo_id_and_address_proof]
+    requiredDocuments: [hygiene_declaration]
     citations:
-      - {file: order-2021-03-19-kob-documents.pdf, page: 2, clause: "List A1, item 2", quote: "address proof issued by Government authority of Proprietor/Partner/"}
+      - {file: regulations-compendium-2021-08-04.pdf, page: 5, clause: Regulation 2.1.3, quote: "it will be accompanied by a self-attested declaration in the format provided in the Annexure-1"}
+    review: {status: REVIEWED, item: 5}
+
+  - id: DOC-LIC-PHOTO-ID
+    type: document
+    description: A licence needs both a photo ID and an address proof of the owner or authorised signatory.
+    condition: *licence
+    outcome: {status: APPLICABLE}
+    requiredDocuments: [photo_id, owner_address_proof]
+    citations:
+      - {file: order-2021-03-19-kob-documents.pdf, page: 2, clause: "List A1, item 2", quote: "Photo I.D and address proof issued by Government authority of Proprietor/Partner/"}
       - {file: order-2021-03-19-kob-documents.pdf, page: 3, clause: "List B1, item 2", quote: "address proof issued by Government authority of Proprietor/Partner/"}
 
   - id: DOC-LIC-PAN
@@ -371,6 +432,21 @@ rules:
       - {file: advisory-2024-04-12-proof-of-premises.pdf, page: 1, clause: "Note IV", quote: "Enclosed documents shall reflect the name of the Food Business Operator or its Authorised representative"}
     review: {status: REVIEWED, item: 6}
 
+  - id: DOC-LIC-UNIT-LICENCES
+    type: document
+    description: >-
+      The central licence covers the head office only. Every kitchen, shop or other unit also needs its own registration or
+      licence, decided by that unit's own turnover. Work through each unit separately.
+    condition:
+      all:
+        - *licence
+        - {field: premises_in_multiple_states, op: eq, value: true}
+    outcome: {status: APPLICABLE}
+    requiredDocuments: []
+    citations:
+      - {file: faq-2022-12-21-licensing.pdf, page: 5, clause: Q31, quote: "A separate license or registration has to be obtained for each unit/premise depending upon that unit's capacity or turnover"}
+      - {file: faq-2022-12-21-licensing.pdf, page: 5, clause: Q31, quote: "if there is any food business activity conducted on Registered Office/Head Office premise, the same shall also be incorporated in Head Office License"}
+
   - id: DOC-LIC-SHARED-WORKSPACE
     type: document
     description: Some businesses can use a shared workspace as their office. They give the agreement and a government certificate they already have.
@@ -378,15 +454,21 @@ rules:
       all:
         - *licence
         - any:
-            - {field: activities, op: contains_any, value: [relabelling, import, merchant_export, food_vending, transport]}
-            - {field: sells_on_own_platform, op: eq, value: true}
-            - {field: premises_in_multiple_states, op: eq, value: true}
+            - {field: activities, op: contains_any, value: [relabelling, import, merchant_export, transport]}
+            - all:  # an online seller that makes or serves food there is not limited to office work
+                - {field: sells_on_own_platform, op: eq, value: true}
+                - not: {field: activities, op: contains_any, value: *makes}
+                - not: {field: activities, op: contains_any, value: *servesFood}
+            - all:
+                - {field: premises_in_multiple_states, op: eq, value: true}
+                - {field: head_office_has_food_activity, op: eq, value: false}
     outcome: {status: CONDITIONAL}
-    appliesWhen: The office is in a shared workspace and no food is stored there.
+    appliesWhen: The office is in a shared workspace and no food is stored there. For importers and exporters, the IE code must also be for that address.
     requiredDocuments: [shared_workspace_agreement, shared_workspace_government_certificate]
     citations:
       - {file: advisory-2024-04-12-shared-workspaces.pdf, page: 1, clause: Paragraph 2, quote: "where activities are limited to office-related functions or record-keeping tasks and not for any storage of food items"}
       - {file: advisory-2024-04-12-shared-workspaces.pdf, page: 1, clause: Paragraph 2, quote: "an additional document such as GST, PAN/TAN or CIN (whichever is possessed) is also required to be enclosed"}
+      - {file: advisory-2024-04-12-shared-workspaces.pdf, page: 1, clause: "Paragraph 2, items iii and iv", quote: "issued on same location"}
 
   - id: DOC-LIC-PROPRIETORSHIP
     type: document
@@ -464,6 +546,9 @@ rules:
 
   # ===== Extra licence documents, by activity =====
 
+  # With premises in several states, the licence is for the head office. These documents then apply only if the head office
+  # also handles food (2022 FAQs, page 5, Q31). Otherwise they belong to the licence of each unit.
+
   - id: DOC-LIC-LAYOUT-PLAN
     type: document
     description: Manufacturers need a layout plan of the unit.
@@ -471,6 +556,10 @@ rules:
       all:
         - *licence
         - {field: activities, op: contains_any, value: *makes}
+        - &foodAtLicensedPremises
+          any:
+            - {field: premises_in_multiple_states, op: eq, value: false}
+            - {field: head_office_has_food_activity, op: eq, value: true}
     outcome: {status: APPLICABLE}
     requiredDocuments: [layout_plan]
     citations:
@@ -505,6 +594,7 @@ rules:
             - {field: activities, op: contains_any, value: *servesFood}
         - {field: uses_water_as_ingredient, op: eq, value: true}
         - {field: water_source, op: in, value: [private_supply, groundwater]}
+        - *foodAtLicensedPremises
     outcome: {status: APPLICABLE}
     requiredDocuments: [water_test_report]
     citations:
@@ -523,6 +613,7 @@ rules:
             - {field: activities, op: contains_any, value: *servesFood}
         - {field: uses_water_as_ingredient, op: eq, value: true}
         - {field: water_source, op: eq, value: municipal}
+        - *foodAtLicensedPremises
     outcome: {status: APPLICABLE}
     requiredDocuments: [water_bill]
     citations:
@@ -578,12 +669,27 @@ rules:
       all:
         - *licence
         - {field: activities, op: contains_any, value: [repacking]}
+        - *foodAtLicensedPremises
     outcome: {status: CONDITIONAL}
     appliesWhen: The label shows the name of the original manufacturer.
     requiredDocuments: [manufacturer_noc]
     citations:
       - {file: order-2021-03-19-kob-documents.pdf, page: 3, clause: "List B2, Relabellers and Repackers", quote: "Repackers shall upload NOC from Manufacturers as a separate document"}
       - {file: faq-2022-12-21-licensing.pdf, page: 18, clause: Q120, quote: "he may be exempted from the requirement of NOC from the manufacturer"}
+
+  - id: DOC-LIC-REPACKER-UNDERTAKING
+    type: document
+    description: A repacker that puts only its own name on the label gives an undertaking, and may then be exempted from the manufacturer's NOC.
+    condition:
+      all:
+        - *licence
+        - {field: activities, op: contains_any, value: [repacking]}
+        - *foodAtLicensedPremises
+    outcome: {status: CONDITIONAL}
+    appliesWhen: The label shows only the repacker's name, and the repacker takes responsibility for the product.
+    requiredDocuments: [repacker_undertaking]
+    citations:
+      - {file: faq-2022-12-21-licensing.pdf, page: 18, clause: Q120, quote: "he shall give an undertaking on his letterhead while applying for license"}
 
   - id: DOC-LIC-MILK-SOURCE
     type: document
@@ -592,6 +698,7 @@ rules:
       all:
         - *licence
         - {field: activities, op: contains_any, value: [dairy]}
+        - *foodAtLicensedPremises
     outcome: {status: APPLICABLE}
     requiredDocuments: [milk_source_plan]
     citations:
@@ -604,6 +711,7 @@ rules:
       all:
         - *licence
         - {field: activities, op: contains_any, value: [meat_processing]}
+        - *foodAtLicensedPremises
     outcome: {status: APPLICABLE}
     requiredDocuments: [meat_source]
     citations:
@@ -616,6 +724,7 @@ rules:
       all:
         - *licence
         - {field: activities, op: contains_any, value: [meat_processing, slaughtering]}
+        - *foodAtLicensedPremises
     outcome: {status: APPLICABLE}
     requiredDocuments: [local_body_noc]
     citations:
@@ -627,7 +736,12 @@ rules:
     condition:
       all:
         - *licence
-        - {field: activities, op: contains_any, value: *makesOrRelabels}
+        - &makesHereOrRelabels
+          any:
+            - {field: activities, op: contains_any, value: [relabelling]}
+            - all:
+                - {field: activities, op: contains_any, value: *makes}
+                - *foodAtLicensedPremises
         - {field: special_products, op: contains_any, value: [health_supplement]}
     outcome: {status: APPLICABLE}
     requiredDocuments: [product_specification]
@@ -640,7 +754,7 @@ rules:
     condition:
       all:
         - *licence
-        - {field: activities, op: contains_any, value: *makesOrRelabels}
+        - *makesHereOrRelabels
         - {field: special_products, op: contains_any, value: [proprietary_food]}
     outcome: {status: APPLICABLE}
     requiredDocuments: [product_composition]
@@ -653,7 +767,7 @@ rules:
     condition:
       all:
         - *licence
-        - {field: activities, op: contains_any, value: *makesOrRelabels}
+        - *makesHereOrRelabels
         - {field: special_products, op: contains_any, value: [non_specified_food]}
     outcome: {status: APPLICABLE}
     requiredDocuments: [product_approval]
@@ -667,12 +781,38 @@ rules:
     condition:
       all:
         - *licence
-        - {field: activities, op: contains_any, value: *makesOrRelabels}
+        - *makesHereOrRelabels
         - {field: special_products, op: contains_any, value: [packaged_drinking_water]}
     outcome: {status: APPLICABLE}
     requiredDocuments: [pesticide_report]
     citations:
       - {file: order-2021-03-19-kob-documents.pdf, page: 3, clause: "List B2, Packaged Drinking Water", quote: "Pesticide residues report of water to be used as ingredient"}
+
+  - id: DOC-LIC-BIS
+    type: document
+    description: Makers of packaged drinking water or mineral water need a BIS licence, or proof that the BIS application is recorded.
+    condition:
+      all:
+        - *licensedMaker
+        - {field: special_products, op: contains_any, value: [packaged_drinking_water]}
+    outcome: {status: CONDITIONAL}
+    appliesWhen: The product is packaged drinking water or mineral water. The source does not name carbonated water.
+    requiredDocuments: [bis_licence]
+    citations:
+      - {file: faq-2022-12-21-licensing.pdf, page: 15, clause: Q100, quote: "FBO has to mandatorily upload a copy of BIS license or copy of the letter indicating recording of application for BIS license"}
+
+  - id: DOC-LIC-EOU-CERTIFICATE
+    type: document
+    description: A 100% export oriented unit needs its certificate from the Ministry of Commerce.
+    condition:
+      all:
+        - *licence
+        - {field: activities, op: contains_any, value: [export_manufacturing]}
+    outcome: {status: CONDITIONAL}
+    appliesWhen: The unit uses the 100% export oriented unit scheme.
+    requiredDocuments: [eou_certificate]
+    citations:
+      - {file: order-2021-03-19-kob-documents.pdf, page: 4, clause: "List B3, item 3", quote: "Ministry of Commerce Certificate for 100% EOU (if availing the Scheme)"}
 
   - id: DOC-LIC-IEC
     type: document
@@ -811,6 +951,24 @@ rules:
       - {file: regulations-compendium-2021-08-04.pdf, page: 42, clause: "Schedule 4, Part II, 1.3", quote: "The manufacturing premise should not have direct access to any residential area"}
     review: {status: REVIEWED, item: 8}
 
+  - id: COND-LIC-RESIDENTIAL-ACCESS-RELABELLER
+    type: condition
+    description: Relabellers must meet the Schedule 4 conditions for manufacturers, which include not opening directly into a residential area.
+    condition:
+      all:
+        - *licence
+        - {field: activities, op: contains_any, value: [relabelling]}
+        - not: {field: activities, op: contains_any, value: *makes}
+    outcome: {status: CONDITIONAL}
+    appliesWhen: The licensing authority treats the relabeller's own premises as a manufacturing premise.
+    note: The sources call relabellers deemed manufacturers, but do not say whether their office counts as a "manufacturing premise".
+    metWhen: {field: opens_into_residential_area, op: eq, value: false}
+    requiredDocuments: []
+    citations:
+      - {file: faq-2022-12-21-licensing.pdf, page: 12, clause: Q84, quote: "Relabellers are deemed manufacturers and shall ensure all Schedule 4 conditions are laid down for manufacturers"}
+      - {file: regulations-compendium-2021-08-04.pdf, page: 42, clause: "Schedule 4, Part II, 1.3", quote: "The manufacturing premise should not have direct access to any residential area"}
+    review: {status: REVIEWED, item: 10}
+
   - id: COND-LIC-TECHNICAL-PERSON
     type: condition
     description: A licensed manufacturer must employ at least one qualified technical person to supervise production.
@@ -820,3 +978,34 @@ rules:
     requiredDocuments: []
     citations:
       - {file: regulations-compendium-2021-08-04.pdf, page: 22, clause: "Schedule 2, Annexure 3, condition 4", quote: "Employ at least one technical person to supervise the production process"}
+
+  - id: COND-LIC-TECHNICAL-PERSON-OTHER
+    type: condition
+    description: A licensed business that does not manufacture at the licensed premises may also need a qualified technical person.
+    condition:
+      all:
+        - *licence
+        - not: *licensedMaker
+    outcome: {status: CONDITIONAL}
+    appliesWhen: The licensing authority treats the work as a "production process".
+    note: The condition is addressed to all food businesses, but the sources do not define "production process".
+    metWhen: {field: has_technical_person, op: eq, value: true}
+    requiredDocuments: []
+    citations:
+      - {file: regulations-compendium-2021-08-04.pdf, page: 22, clause: "Schedule 2, Annexure 3", quote: "All Food Business Operators shall ensure that the following conditions are complied with at all times"}
+      - {file: regulations-compendium-2021-08-04.pdf, page: 22, clause: "Schedule 2, Annexure 3, condition 4", quote: "Employ at least one technical person to supervise the production process"}
+    review: {status: REVIEWED, item: 9}
+
+  - id: COND-LIC-OIL-LABORATORY
+    type: condition
+    description: A maker of edible or vegetable oil can get a licence only if it has its own laboratory for testing samples.
+    condition:
+      all:
+        - *licensedMaker
+        - {field: activities, op: contains_any, value: [vegetable_oil]}
+    outcome: {status: APPLICABLE}
+    metWhen: {field: has_own_laboratory, op: eq, value: true}
+    requiredDocuments: []
+    citations:
+      - {file: regulations-compendium-2021-08-04.pdf, page: 23, clause: "Schedule 2, Annexure 3, other condition 4", quote: "No producer or manufacturer of vegetable oil, edible oil and their products shall be eligible for license under this Act, unless he has own laboratory facility for analytical testing of samples"}
+      - {file: faq-2022-12-21-licensing.pdf, page: 7, clause: Q49, quote: "FBOs involved in manufacturing/processing of Oils shall have an in-house laboratory facility for analytical testing of products"}

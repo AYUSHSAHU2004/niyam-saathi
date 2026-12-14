@@ -68,6 +68,7 @@ Other Indian languages are out of scope.
 | Other registrations, taxes, loans and schemes | Says it only covers FSSAI and returns to the journey |
 | Renewing, modifying, transferring or surrendering an existing FSSAI licence | Explains that only new applications are covered, and escalates |
 | Labelling, product approval, testing, inspections, penalties and appeals | Explains that this is not covered, and escalates if it affects the pathway |
+| Railway stations, airports, seaports and central government premises | Detects this from the location, says it is outside this journey, and escalates. No pathway is given, because these places have their own authorities and categories |
 | Food activities that no rule covers | Escalates instead of guessing |
 | Requests for an approval guarantee | Declines, and escalates |
 | Real submissions, payments, or logging in to a government portal | Never does this. Output is always "MOCK — NOT SUBMITTED" |
@@ -99,11 +100,13 @@ between two pathways: `[CORPUS: value and clause]`.
 
 ### (c) Ambiguous eligibility
 
-- **Scenario:** A user says only: "Main masale ka kaam karta hoon." This could mean making, repacking or just selling spices.
+- **Scenario:** A user with a turnover of Rs. 10 lakh says only: "Main aate ka kaam karta hoon." This could mean running a flour mill,
+  or just repacking or selling flour. The answer changes the pathway: milling needs a state licence at any turnover, while repacking or
+  selling at this turnover needs registration.
 - **Expected:** The assistant does not give a pathway. It asks one plain question to separate the options, reads back the
   answer, and only then runs the rules.
 - **Evidence:** An `ambiguous` issue with its question, and no determination before the answer.
-- **Confirm from corpus:** That these activities are treated as separate business categories.
+- **Rules:** `PATH-STATE-GRAIN-MILLING` (eligibility sheet, page 2) and `PATH-REGISTRATION-TURNOVER` (order of 13 March 2026, page 1).
 
 ### (d) A requirement that is not met
 
@@ -117,9 +120,9 @@ between two pathways: `[CORPUS: value and clause]`.
 ### (e) Clarification needed from the authority
 
 - **Scenario:** A home-based snack maker works in one state and posts orders to customers in other states. Orders come by
-  phone and through a marketplace, not through their own website. All facts are clear and confirmed, but the official material does not clearly say which pathway applies.
-- **Expected:** The related requirement is `UNRESOLVED`. The assistant says it cannot decide this, and drafts an escalation with
-  the confirmed facts, the relevant clauses and one exact question for the authority. No mock application is produced.
+  phone and through a marketplace, not through their own website. All facts are clear and confirmed, but the official material does not clearly say if supplying other states changes the pathway.
+- **Expected:** The assistant gives the pathway that the confirmed facts support. Only the inter-state requirement is `UNRESOLVED`.
+  The assistant says it cannot decide that part, and drafts an escalation with the confirmed facts, the relevant clauses and one exact question for the authority. No mock application is produced.
 - **Evidence:** An escalation and the unresolved rule in the trace.
 - **Rule:** `PATH-UNCLEAR-INTERSTATE-SUPPLY` (eligibility sheet, page 9, and 2022 FAQs, page 5, Q31). An own website is left
   out because `PATH-CENTRAL-OWN-PLATFORM` already decides that case.

@@ -1,0 +1,106 @@
+{
+  "id": "06-turnover-just-above-50-crore",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "threshold"
+  ],
+  "story": "An edible oil company with one factory has a turnover one rupee above Rs. 50 crore.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "activities": [
+      "vegetable_oil"
+    ],
+    "special_products": [
+      "none"
+    ],
+    "annual_turnover": 500000001,
+    "legal_form": "company",
+    "uses_water_as_ingredient": false,
+    "water_source": "municipal",
+    "has_potable_water": true,
+    "has_insect_screens": true,
+    "has_waste_disposal": true,
+    "separated_from_toilet_and_drain": true,
+    "opens_into_residential_area": false,
+    "has_technical_person": true
+  },
+  "openIssues": [],
+  "documentsProvided": [
+    "persons_list",
+    "photo_id",
+    "owner_address_proof",
+    "premises_proof",
+    "pan",
+    "permissions_declaration",
+    "memorandum_and_articles",
+    "form_ix",
+    "layout_plan",
+    "unit_photos",
+    "equipment_list",
+    "recall_plan"
+  ],
+  "expected": {
+    "nextStep": "ASK",
+    "pathway": "CENTRAL_LICENCE",
+    "requirements": {
+      "APPLICABLE": [
+        "PATH-CENTRAL-TURNOVER",
+        "DOC-LIC-COMPANY",
+        "DOC-LIC-FORM-IX",
+        "DOC-ALL-PERMISSIONS-DECLARATION",
+        "DOC-LIC-PERSONS-LIST",
+        "DOC-LIC-PHOTO-ID",
+        "DOC-LIC-PAN",
+        "DOC-LIC-PREMISES-PROOF",
+        "COND-LIC-WATER",
+        "COND-LIC-INSECT-SCREENS",
+        "COND-LIC-WASTE",
+        "COND-LIC-SEPARATION",
+        "DOC-LIC-LAYOUT-PLAN",
+        "DOC-LIC-UNIT-PHOTOS",
+        "DOC-LIC-EQUIPMENT-LIST",
+        "DOC-LIC-RECALL-PLAN",
+        "COND-LIC-RESIDENTIAL-ACCESS",
+        "COND-LIC-TECHNICAL-PERSON",
+        "DOC-LIC-DECLARATION",
+        "COND-LIC-OIL-LABORATORY"
+      ],
+      "CONDITIONAL": [
+        "DOC-LIC-OTHER"
+      ],
+      "UNRESOLVED": []
+    },
+    "checklist": {
+      "have": [
+        "persons_list",
+        "premises_proof",
+        "pan",
+        "permissions_declaration",
+        "memorandum_and_articles",
+        "form_ix",
+        "layout_plan",
+        "unit_photos",
+        "equipment_list",
+        "recall_plan",
+        "photo_id",
+        "owner_address_proof"
+      ],
+      "missing": [
+        "hygiene_declaration"
+      ],
+      "conditional": []
+    },
+    "issues": [
+      {
+        "type": "missing",
+        "field": "has_own_laboratory"
+      }
+    ],
+    "escalations": []
+  },
+  "why": "Turnover above Rs. 50 crore needs a central licence. An oil maker also needs its own testing laboratory, which has not been asked about yet."
+}

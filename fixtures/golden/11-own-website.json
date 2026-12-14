@@ -1,0 +1,101 @@
+{
+  "id": "11-own-website",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "inter-state",
+    "not-met",
+    "missing-document"
+  ],
+  "story": "A home-based pickle maker with a turnover of Rs. 6 lakh takes orders and payments on their own website and posts to other states.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": true,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": true,
+    "activities": [
+      "general_manufacturing"
+    ],
+    "special_products": [
+      "none"
+    ],
+    "annual_turnover": 600000,
+    "legal_form": "proprietorship",
+    "uses_water_as_ingredient": false,
+    "water_source": "municipal",
+    "has_potable_water": true,
+    "has_insect_screens": true,
+    "has_waste_disposal": true,
+    "separated_from_toilet_and_drain": true,
+    "opens_into_residential_area": true,
+    "has_technical_person": false
+  },
+  "openIssues": [],
+  "documentsProvided": [
+    "photo_id",
+    "owner_address_proof",
+    "pan",
+    "premises_proof"
+  ],
+  "expected": {
+    "nextStep": "DRAFT",
+    "pathway": "CENTRAL_LICENCE",
+    "requirements": {
+      "APPLICABLE": [
+        "PATH-CENTRAL-OWN-PLATFORM",
+        "DOC-LIC-PROPRIETORSHIP",
+        "DOC-ALL-PERMISSIONS-DECLARATION",
+        "DOC-LIC-PERSONS-LIST",
+        "DOC-LIC-PHOTO-ID",
+        "DOC-LIC-PAN",
+        "DOC-LIC-PREMISES-PROOF",
+        "COND-LIC-WATER",
+        "COND-LIC-INSECT-SCREENS",
+        "COND-LIC-WASTE",
+        "COND-LIC-SEPARATION",
+        "DOC-LIC-LAYOUT-PLAN",
+        "DOC-LIC-UNIT-PHOTOS",
+        "DOC-LIC-EQUIPMENT-LIST",
+        "DOC-LIC-RECALL-PLAN",
+        "COND-LIC-RESIDENTIAL-ACCESS",
+        "COND-LIC-TECHNICAL-PERSON",
+        "DOC-LIC-DECLARATION"
+      ],
+      "CONDITIONAL": [
+        "DOC-LIC-OTHER"
+      ],
+      "UNRESOLVED": []
+    },
+    "checklist": {
+      "have": [
+        "pan",
+        "premises_proof",
+        "photo_id",
+        "owner_address_proof"
+      ],
+      "missing": [
+        "persons_list",
+        "permissions_declaration",
+        "proprietorship_declaration",
+        "layout_plan",
+        "unit_photos",
+        "equipment_list",
+        "recall_plan",
+        "hygiene_declaration"
+      ],
+      "conditional": []
+    },
+    "issues": [
+      {
+        "type": "not_met",
+        "field": "opens_into_residential_area"
+      },
+      {
+        "type": "not_met",
+        "field": "has_technical_person"
+      }
+    ],
+    "escalations": []
+  },
+  "why": "Selling on your own website needs a central licence at any turnover. That settles the pathway, so the unclear inter-state rule no longer matters."
+}

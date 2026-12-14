@@ -1,0 +1,49 @@
+{
+  "id": "u4-already-registered-bakery",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "out-of-scope",
+    "escalation"
+  ],
+  "story": "A bakery already has a registration, and its turnover has now reached Rs. 2 crore.",
+  "facts": {
+    "has_existing_fssai_licence": true,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "activities": [
+      "general_manufacturing"
+    ],
+    "special_products": [
+      "none"
+    ],
+    "annual_turnover": 20000000
+  },
+  "openIssues": [],
+  "documentsProvided": [],
+  "expected": {
+    "nextStep": "ESCALATE",
+    "pathway": null,
+    "requirements": {
+      "APPLICABLE": [
+        "ESC-EXISTING-LICENCE"
+      ],
+      "CONDITIONAL": [],
+      "UNRESOLVED": []
+    },
+    "checklist": {
+      "have": [],
+      "missing": [],
+      "conditional": []
+    },
+    "issues": [],
+    "escalations": [
+      {
+        "reason": "OUT_OF_SCOPE",
+        "ruleId": "ESC-EXISTING-LICENCE"
+      }
+    ]
+  },
+  "why": "The business needs a change to its existing registration, not a new application."
+}

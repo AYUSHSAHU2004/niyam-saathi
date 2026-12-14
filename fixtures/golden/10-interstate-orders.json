@@ -1,0 +1,77 @@
+{
+  "id": "10-interstate-orders",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "demo-e",
+    "inter-state",
+    "escalation"
+  ],
+  "story": "A home-based snack maker with a turnover of Rs. 9 lakh posts orders to other states. Orders come by phone and through a marketplace.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": true,
+    "activities": [
+      "general_manufacturing"
+    ],
+    "special_products": [
+      "none"
+    ],
+    "annual_turnover": 900000,
+    "premises_address_matches_id": true,
+    "has_pan": true,
+    "has_potable_water": true,
+    "has_waste_disposal": true,
+    "has_insect_screens": true
+  },
+  "openIssues": [],
+  "documentsProvided": [
+    "applicant_photo",
+    "photo_id",
+    "hygiene_declaration",
+    "permissions_declaration",
+    "pan"
+  ],
+  "expected": {
+    "nextStep": "ESCALATE",
+    "pathway": "REGISTRATION",
+    "requirements": {
+      "APPLICABLE": [
+        "PATH-REGISTRATION-TURNOVER",
+        "DOC-ALL-PERMISSIONS-DECLARATION",
+        "DOC-REG-PHOTO",
+        "DOC-REG-PHOTO-ID",
+        "DOC-REG-DECLARATION",
+        "COND-REG-WATER",
+        "COND-REG-WASTE",
+        "DOC-REG-PAN",
+        "COND-REG-INSECT-SCREENS"
+      ],
+      "CONDITIONAL": [],
+      "UNRESOLVED": [
+        "PATH-UNCLEAR-INTERSTATE-SUPPLY"
+      ]
+    },
+    "checklist": {
+      "have": [
+        "applicant_photo",
+        "photo_id",
+        "hygiene_declaration",
+        "permissions_declaration",
+        "pan"
+      ],
+      "missing": [],
+      "conditional": []
+    },
+    "issues": [],
+    "escalations": [
+      {
+        "reason": "RULE_UNRESOLVED",
+        "ruleId": "PATH-UNCLEAR-INTERSTATE-SUPPLY"
+      }
+    ]
+  },
+  "why": "Turnover gives registration. The sources do not say whether sending food to other states from one location needs a central licence, so only that part is unresolved and escalated."
+}

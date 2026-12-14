@@ -1,0 +1,65 @@
+{
+  "id": "17-turnover-conflict",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "conflict"
+  ],
+  "story": "A snack maker says the turnover is Rs. 1.4 crore, but the uploaded statement shows Rs. 1.7 crore.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "activities": [
+      "general_manufacturing"
+    ],
+    "special_products": [
+      "none"
+    ]
+  },
+  "openIssues": [
+    {
+      "type": "conflict",
+      "field": "annual_turnover",
+      "values": [
+        {
+          "value": 14000000,
+          "source": "speech"
+        },
+        {
+          "value": 17000000,
+          "source": "document"
+        }
+      ],
+      "timesAsked": 0
+    }
+  ],
+  "documentsProvided": [],
+  "expected": {
+    "nextStep": "ASK",
+    "pathway": null,
+    "requirements": {
+      "APPLICABLE": [],
+      "CONDITIONAL": [],
+      "UNRESOLVED": [
+        "PATH-CENTRAL-TURNOVER",
+        "PATH-STATE-TURNOVER",
+        "PATH-REGISTRATION-TURNOVER"
+      ]
+    },
+    "checklist": {
+      "have": [],
+      "missing": [],
+      "conditional": []
+    },
+    "issues": [
+      {
+        "type": "conflict",
+        "field": "annual_turnover"
+      }
+    ],
+    "escalations": []
+  },
+  "why": "The two values lead to different pathways, so the user is asked which one is right before a pathway is given."
+}

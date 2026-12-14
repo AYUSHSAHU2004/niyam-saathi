@@ -1,0 +1,98 @@
+{
+  "id": "16-supplement-relabeller",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "special-product",
+    "missing-document"
+  ],
+  "story": "A company sells health supplements made by another manufacturer under its own label. Its turnover is Rs. 90 lakh and it has no NOC from the manufacturer yet.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "activities": [
+      "relabelling"
+    ],
+    "special_products": [
+      "health_supplement"
+    ],
+    "annual_turnover": 9000000,
+    "legal_form": "company",
+    "water_source": "municipal",
+    "has_potable_water": true,
+    "has_insect_screens": true,
+    "has_waste_disposal": true,
+    "separated_from_toilet_and_drain": true
+  },
+  "openIssues": [],
+  "documentsProvided": [
+    "persons_list",
+    "photo_id",
+    "owner_address_proof",
+    "premises_proof",
+    "pan",
+    "permissions_declaration",
+    "memorandum_and_articles",
+    "form_ix",
+    "recall_plan",
+    "product_specification"
+  ],
+  "expected": {
+    "nextStep": "DRAFT",
+    "pathway": "CENTRAL_LICENCE",
+    "requirements": {
+      "APPLICABLE": [
+        "PATH-CENTRAL-SPECIAL-PRODUCTS",
+        "DOC-LIC-COMPANY",
+        "DOC-LIC-FORM-IX",
+        "DOC-LIC-RECALL-PLAN",
+        "DOC-LIC-RELABELLER-NOC",
+        "DOC-LIC-SUPPLEMENT-SPECIFICATION",
+        "DOC-ALL-PERMISSIONS-DECLARATION",
+        "DOC-LIC-PERSONS-LIST",
+        "DOC-LIC-PHOTO-ID",
+        "DOC-LIC-PAN",
+        "DOC-LIC-PREMISES-PROOF",
+        "COND-LIC-WATER",
+        "COND-LIC-INSECT-SCREENS",
+        "COND-LIC-WASTE",
+        "COND-LIC-SEPARATION",
+        "DOC-LIC-DECLARATION"
+      ],
+      "CONDITIONAL": [
+        "DOC-LIC-SHARED-WORKSPACE",
+        "DOC-LIC-OTHER",
+        "COND-LIC-TECHNICAL-PERSON-OTHER",
+        "COND-LIC-RESIDENTIAL-ACCESS-RELABELLER"
+      ],
+      "UNRESOLVED": []
+    },
+    "checklist": {
+      "have": [
+        "persons_list",
+        "premises_proof",
+        "pan",
+        "permissions_declaration",
+        "memorandum_and_articles",
+        "form_ix",
+        "recall_plan",
+        "product_specification",
+        "photo_id",
+        "owner_address_proof"
+      ],
+      "missing": [
+        "manufacturer_noc",
+        "hygiene_declaration"
+      ],
+      "conditional": [
+        "shared_workspace_agreement",
+        "shared_workspace_government_certificate"
+      ]
+    },
+    "issues": [],
+    "escalations": []
+  },
+  "why": "Health supplements need a central licence at any turnover. A relabeller gives the manufacturer's NOC instead of the factory documents. It is not clear if two conditions for manufacturers also cover a relabeller's office, so they stay conditional."
+}

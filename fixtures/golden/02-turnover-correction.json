@@ -1,0 +1,132 @@
+{
+  "id": "02-turnover-correction",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "demo-a",
+    "fact-change"
+  ],
+  "story": "A namkeen maker says the turnover is Rs. 1.2 crore, then remembers the online orders and corrects it to Rs. 1.8 crore.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "activities": [
+      "general_manufacturing"
+    ],
+    "special_products": [
+      "none"
+    ],
+    "annual_turnover": 12000000,
+    "premises_address_matches_id": true,
+    "has_pan": true,
+    "legal_form": "proprietorship",
+    "uses_water_as_ingredient": true,
+    "water_source": "municipal",
+    "has_potable_water": true,
+    "has_insect_screens": true,
+    "has_waste_disposal": true,
+    "separated_from_toilet_and_drain": true,
+    "opens_into_residential_area": false,
+    "has_technical_person": true
+  },
+  "openIssues": [],
+  "documentsProvided": [
+    "applicant_photo",
+    "photo_id",
+    "hygiene_declaration",
+    "permissions_declaration",
+    "pan"
+  ],
+  "expected": {
+    "nextStep": "DRAFT",
+    "pathway": "REGISTRATION",
+    "requirements": {
+      "APPLICABLE": [
+        "PATH-REGISTRATION-TURNOVER",
+        "DOC-ALL-PERMISSIONS-DECLARATION",
+        "DOC-REG-PHOTO",
+        "DOC-REG-PHOTO-ID",
+        "DOC-REG-DECLARATION",
+        "COND-REG-WATER",
+        "COND-REG-WASTE",
+        "DOC-REG-PAN",
+        "COND-REG-INSECT-SCREENS"
+      ],
+      "CONDITIONAL": [],
+      "UNRESOLVED": []
+    },
+    "checklist": {
+      "have": [
+        "applicant_photo",
+        "photo_id",
+        "hygiene_declaration",
+        "permissions_declaration",
+        "pan"
+      ],
+      "missing": [],
+      "conditional": []
+    },
+    "issues": [],
+    "escalations": []
+  },
+  "why": "The corrected turnover crosses Rs. 1.5 crore, so registration changes to a state licence and the checklist changes with it.",
+  "change": {
+    "field": "annual_turnover",
+    "value": 18000000,
+    "expected": {
+      "nextStep": "DRAFT",
+      "pathway": "STATE_LICENCE",
+      "requirements": {
+        "APPLICABLE": [
+          "PATH-STATE-TURNOVER",
+          "DOC-LIC-PROPRIETORSHIP",
+          "DOC-LIC-WATER-BILL",
+          "DOC-ALL-PERMISSIONS-DECLARATION",
+          "DOC-LIC-PERSONS-LIST",
+          "DOC-LIC-PHOTO-ID",
+          "DOC-LIC-PAN",
+          "DOC-LIC-PREMISES-PROOF",
+          "COND-LIC-WATER",
+          "COND-LIC-INSECT-SCREENS",
+          "COND-LIC-WASTE",
+          "COND-LIC-SEPARATION",
+          "DOC-LIC-LAYOUT-PLAN",
+          "DOC-LIC-UNIT-PHOTOS",
+          "DOC-LIC-EQUIPMENT-LIST",
+          "DOC-LIC-RECALL-PLAN",
+          "COND-LIC-RESIDENTIAL-ACCESS",
+          "COND-LIC-TECHNICAL-PERSON",
+          "DOC-LIC-DECLARATION"
+        ],
+        "CONDITIONAL": [
+          "DOC-LIC-OTHER"
+        ],
+        "UNRESOLVED": []
+      },
+      "checklist": {
+        "have": [
+          "pan",
+          "permissions_declaration",
+          "photo_id",
+          "hygiene_declaration"
+        ],
+        "missing": [
+          "persons_list",
+          "premises_proof",
+          "proprietorship_declaration",
+          "water_bill",
+          "layout_plan",
+          "unit_photos",
+          "equipment_list",
+          "recall_plan",
+          "owner_address_proof"
+        ],
+        "conditional": []
+      },
+      "issues": [],
+      "escalations": []
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "18-turnover-conflict-after-two-asks",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "conflict",
+    "escalation"
+  ],
+  "story": "The same conflict is still open after the user has been asked twice.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "activities": [
+      "general_manufacturing"
+    ],
+    "special_products": [
+      "none"
+    ]
+  },
+  "openIssues": [
+    {
+      "type": "conflict",
+      "field": "annual_turnover",
+      "values": [
+        {
+          "value": 14000000,
+          "source": "speech"
+        },
+        {
+          "value": 17000000,
+          "source": "document"
+        }
+      ],
+      "timesAsked": 2
+    }
+  ],
+  "documentsProvided": [],
+  "expected": {
+    "nextStep": "ESCALATE",
+    "pathway": null,
+    "requirements": {
+      "APPLICABLE": [],
+      "CONDITIONAL": [],
+      "UNRESOLVED": [
+        "PATH-CENTRAL-TURNOVER",
+        "PATH-STATE-TURNOVER",
+        "PATH-REGISTRATION-TURNOVER"
+      ]
+    },
+    "checklist": {
+      "have": [],
+      "missing": [],
+      "conditional": []
+    },
+    "issues": [
+      {
+        "type": "conflict",
+        "field": "annual_turnover"
+      }
+    ],
+    "escalations": [
+      {
+        "reason": "STILL_OPEN_AFTER_TWO_ASKS",
+        "field": "annual_turnover"
+      }
+    ]
+  },
+  "why": "A conflict that stays open after two questions is escalated. The assistant does not pick a value."
+}

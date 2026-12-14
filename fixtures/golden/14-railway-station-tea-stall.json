@@ -1,0 +1,47 @@
+{
+  "id": "14-railway-station-tea-stall",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "out-of-scope",
+    "escalation"
+  ],
+  "story": "A tea stall on a railway platform has a turnover of Rs. 7 lakh.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "railway_station",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "activities": [
+      "snack_shop"
+    ],
+    "annual_turnover": 700000,
+    "registered_street_vendor": false
+  },
+  "openIssues": [],
+  "documentsProvided": [],
+  "expected": {
+    "nextStep": "ESCALATE",
+    "pathway": null,
+    "requirements": {
+      "APPLICABLE": [
+        "ESC-SPECIAL-PREMISES"
+      ],
+      "CONDITIONAL": [],
+      "UNRESOLVED": []
+    },
+    "checklist": {
+      "have": [],
+      "missing": [],
+      "conditional": []
+    },
+    "issues": [],
+    "escalations": [
+      {
+        "reason": "OUT_OF_SCOPE",
+        "ruleId": "ESC-SPECIAL-PREMISES"
+      }
+    ]
+  },
+  "why": "The premises are on a railway platform. Railway premises have their own FSSAI authority and category (Central Registration [Railways]), so the case is outside this journey. It is escalated and no pathway is given."
+}

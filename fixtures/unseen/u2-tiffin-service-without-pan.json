@@ -1,0 +1,69 @@
+{
+  "id": "u2-tiffin-service-without-pan",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "normal",
+    "not-met"
+  ],
+  "story": "A home tiffin service has a turnover of Rs. 3 lakh. The owner has no PAN and no covered waste bin.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "activities": [
+      "food_vending"
+    ],
+    "annual_turnover": 300000,
+    "registered_street_vendor": false,
+    "premises_address_matches_id": true,
+    "has_pan": false,
+    "has_potable_water": true,
+    "has_waste_disposal": false
+  },
+  "openIssues": [],
+  "documentsProvided": [
+    "applicant_photo",
+    "photo_id",
+    "permissions_declaration"
+  ],
+  "expected": {
+    "nextStep": "DRAFT",
+    "pathway": "REGISTRATION",
+    "requirements": {
+      "APPLICABLE": [
+        "PATH-REGISTRATION-TURNOVER",
+        "DOC-ALL-PERMISSIONS-DECLARATION",
+        "DOC-REG-PHOTO",
+        "DOC-REG-PHOTO-ID",
+        "DOC-REG-DECLARATION",
+        "COND-REG-WATER",
+        "COND-REG-WASTE",
+        "DOC-REG-NO-PAN"
+      ],
+      "CONDITIONAL": [],
+      "UNRESOLVED": []
+    },
+    "checklist": {
+      "have": [
+        "applicant_photo",
+        "photo_id",
+        "permissions_declaration"
+      ],
+      "missing": [
+        "hygiene_declaration",
+        "no_pan_declaration"
+      ],
+      "conditional": []
+    },
+    "issues": [
+      {
+        "type": "not_met",
+        "field": "has_waste_disposal"
+      }
+    ],
+    "escalations": []
+  },
+  "why": "Registration applies by turnover. Without a PAN the applicant gives a declaration, and the waste condition is not met."
+}

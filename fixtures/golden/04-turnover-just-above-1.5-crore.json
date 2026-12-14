@@ -1,0 +1,80 @@
+{
+  "id": "04-turnover-just-above-1.5-crore",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "threshold"
+  ],
+  "story": "The same kind of grocery shop has a turnover one rupee above Rs. 1.5 crore.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "activities": [
+      "retail"
+    ],
+    "premises_address_matches_id": true,
+    "has_pan": true,
+    "legal_form": "proprietorship",
+    "water_source": "municipal",
+    "has_potable_water": true,
+    "has_insect_screens": true,
+    "has_waste_disposal": true,
+    "separated_from_toilet_and_drain": true,
+    "annual_turnover": 15000001
+  },
+  "openIssues": [],
+  "documentsProvided": [
+    "persons_list",
+    "photo_id",
+    "owner_address_proof",
+    "premises_proof",
+    "pan",
+    "permissions_declaration",
+    "proprietorship_declaration"
+  ],
+  "expected": {
+    "nextStep": "DRAFT",
+    "pathway": "STATE_LICENCE",
+    "requirements": {
+      "APPLICABLE": [
+        "PATH-STATE-TURNOVER",
+        "DOC-LIC-PROPRIETORSHIP",
+        "DOC-ALL-PERMISSIONS-DECLARATION",
+        "DOC-LIC-PERSONS-LIST",
+        "DOC-LIC-PHOTO-ID",
+        "DOC-LIC-PAN",
+        "DOC-LIC-PREMISES-PROOF",
+        "COND-LIC-WATER",
+        "COND-LIC-INSECT-SCREENS",
+        "COND-LIC-WASTE",
+        "COND-LIC-SEPARATION",
+        "DOC-LIC-DECLARATION"
+      ],
+      "CONDITIONAL": [
+        "DOC-LIC-OTHER",
+        "COND-LIC-TECHNICAL-PERSON-OTHER"
+      ],
+      "UNRESOLVED": []
+    },
+    "checklist": {
+      "have": [
+        "persons_list",
+        "premises_proof",
+        "pan",
+        "permissions_declaration",
+        "proprietorship_declaration",
+        "photo_id",
+        "owner_address_proof"
+      ],
+      "missing": [
+        "hygiene_declaration"
+      ],
+      "conditional": []
+    },
+    "issues": [],
+    "escalations": []
+  },
+  "why": "Turnover above Rs. 1.5 crore needs a state licence. A shop does not need the manufacturing documents."
+}

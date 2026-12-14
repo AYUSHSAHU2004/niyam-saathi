@@ -1,0 +1,83 @@
+{
+  "id": "12-restaurant-and-catering",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "mixed-activities"
+  ],
+  "story": "A small restaurant with a turnover of Rs. 60 lakh also caters for weddings.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "activities": [
+      "restaurant",
+      "catering"
+    ],
+    "annual_turnover": 6000000,
+    "legal_form": "proprietorship",
+    "uses_water_as_ingredient": true,
+    "water_source": "municipal",
+    "has_potable_water": true,
+    "has_insect_screens": true,
+    "has_waste_disposal": true,
+    "separated_from_toilet_and_drain": true
+  },
+  "openIssues": [],
+  "documentsProvided": [
+    "persons_list",
+    "photo_id",
+    "owner_address_proof",
+    "premises_proof",
+    "pan",
+    "permissions_declaration",
+    "proprietorship_declaration",
+    "water_bill"
+  ],
+  "expected": {
+    "nextStep": "DRAFT",
+    "pathway": "STATE_LICENCE",
+    "requirements": {
+      "APPLICABLE": [
+        "PATH-STATE-CATERER",
+        "DOC-LIC-PROPRIETORSHIP",
+        "DOC-LIC-WATER-BILL",
+        "DOC-ALL-PERMISSIONS-DECLARATION",
+        "DOC-LIC-PERSONS-LIST",
+        "DOC-LIC-PHOTO-ID",
+        "DOC-LIC-PAN",
+        "DOC-LIC-PREMISES-PROOF",
+        "COND-LIC-WATER",
+        "COND-LIC-INSECT-SCREENS",
+        "COND-LIC-WASTE",
+        "COND-LIC-SEPARATION",
+        "DOC-LIC-DECLARATION"
+      ],
+      "CONDITIONAL": [
+        "DOC-LIC-OTHER",
+        "COND-LIC-TECHNICAL-PERSON-OTHER"
+      ],
+      "UNRESOLVED": []
+    },
+    "checklist": {
+      "have": [
+        "persons_list",
+        "premises_proof",
+        "pan",
+        "permissions_declaration",
+        "proprietorship_declaration",
+        "water_bill",
+        "photo_id",
+        "owner_address_proof"
+      ],
+      "missing": [
+        "hygiene_declaration"
+      ],
+      "conditional": []
+    },
+    "issues": [],
+    "escalations": []
+  },
+  "why": "The restaurant alone would need registration. The eligibility sheet puts caterers under a state licence, and the higher pathway wins. It is not clear if a kitchen needs a technical person, so that stays conditional."
+}

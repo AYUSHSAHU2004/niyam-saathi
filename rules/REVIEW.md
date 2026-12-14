@@ -1,7 +1,9 @@
 # Rules with unclear sources
 
-The official sources are unclear or disagree on these points. The recommendations were accepted on 2026-12-14, and item 6 was
-settled the same day by adding the missing notices. Every item is `REVIEWED` in `rules.yaml`. "Now" is what the rule does.
+The official sources are unclear or disagree on these points. "Now" is what the rule does. All 12 items were accepted on
+2026-12-14 and are `REVIEWED` in `rules.yaml`. Items 9 to 12 came from the audit in `fixtures/AUDIT.md`.
+
+**Standard:** explicit text becomes a rule. If a reading is an interpretation, the rule is `CONDITIONAL` or `UNRESOLVED`.
 
 This is our reading of the sources, not an official FSSAI interpretation.
 
@@ -20,7 +22,7 @@ Rule: `PATH-UNCLEAR-INTERSTATE-SUPPLY`
 
 - **Sources:** The 2026 eligibility sheet says "food business activities in two or more States/UTs" (page 9). The 2022 FAQs say "premises located in two or more States" (page 5, Q31).
 - **Unclear:** Whether posting orders to other states counts as activity in those states.
-- **Now:** Unresolved, so the case is escalated with a question for the authority.
+- **Now:** This rule is unresolved and escalated with a question for the authority. The pathway from the confirmed facts is still given.
 - **Recommendation:** Keep it, and use it for demo case (e). The seller should use a marketplace or phone orders, not their own website, because item 1 already decides that case.
 
 ## 3. Small caterers and grain mills
@@ -41,11 +43,12 @@ Rule: `PATH-REGISTRATION-DAIRY`
 - **Now:** Registration.
 - **Recommendation:** Keep it. The table and the order agree.
 
-## 5. Hygiene declaration for registration
+## 5. Hygiene declaration
 
-Rule: `DOC-REG-DECLARATION`
+Rules: `DOC-REG-DECLARATION`, `DOC-LIC-DECLARATION`
 
 - **Sources:** Regulation 2.1.1(2) asks for a self-attested hygiene declaration (compendium, page 3). FoSCoS's one-page document list for registration does not mention it.
+  Regulation 2.1.3 asks for the same declaration with a licence application (compendium, page 5), and the 2021 document order does not mention it.
 - **Unclear:** Whether it is a separate upload or part of the online form.
 - **Now:** Listed as required.
 - **Recommendation:** Keep it, because the regulation is still in force.
@@ -79,9 +82,48 @@ Rule: `COND-LIC-RESIDENTIAL-ACCESS`
 - **Now:** Reported as a requirement that is not met.
 - **Recommendation:** Keep it, and use it for demo case (d).
 
+## 9. Technical person for businesses that are not manufacturers
+
+Rule: `COND-LIC-TECHNICAL-PERSON-OTHER`
+
+- **Sources:** "All Food Business Operators shall ensure that the following conditions are complied with", and condition 4 is
+  "Employ at least one technical person to supervise the production process" (compendium, page 22). A catering qualification is accepted.
+- **Unclear:** No document defines "production process", so it is not clear if it covers a kitchen, a shop or an office.
+- **Now:** Conditional for every licensed business that is not a manufacturer. Manufacturers keep the firm rule.
+
+## 10. Residential access for relabellers
+
+Rule: `COND-LIC-RESIDENTIAL-ACCESS-RELABELLER`
+
+- **Sources:** The 2022 FAQs call relabellers deemed manufacturers that must meet "all Schedule 4 conditions" (page 12, Q84).
+  Schedule 4 says the "manufacturing premise" should not open into a residential area (compendium, page 42, 1.3).
+- **Unclear:** Whether a relabeller's office counts as a manufacturing premise.
+- **Now:** Conditional.
+
+## 11. Canteens and food vending establishments above Rs. 50 crore
+
+Rule: `PATH-UNCLEAR-LARGE-CANTEEN`
+
+- **Sources:** The March 2026 order gives every business above Rs. 50 crore a central licence (page 1, paragraph 3). The eligibility
+  sheet lists only a state licence for these two kinds of business, with no upper limit (page 7).
+- **Unclear:** Which one applies.
+- **Now:** Unresolved. No pathway is given, because the sources point to two different ones.
+
+## 12. Relabellers with manufacturers in several states
+
+Rule: `PATH-UNCLEAR-RELABELLER-STATES`
+
+- **Sources:** The 2022 FAQs say the number of states where the manufacturers are located "shall be considered" (page 10, Q71).
+  The March 2026 order replaced the earlier criteria (page 1, paragraph 4).
+- **Unclear:** Whether this still counts, and which category it leads to.
+- **Now:** Unresolved and escalated. The pathway from turnover is still given.
+
 # Other gaps
 
 These are not tied to one rule.
+
+**Units in several states.** The pathway is for the head office. Each unit needs its own registration or licence, but its
+category depends on its own activity as well as its turnover, so the journey has to be run once for each unit. The profile has no per-unit facts.
 
 **Turnover is not defined.** No corpus document says whether it includes tax, delivery charges or non-food sales, or
 how a new business with no past sales should count it. The question to the user asks for the yearly total including online and bulk orders.

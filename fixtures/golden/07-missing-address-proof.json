@@ -1,0 +1,72 @@
+{
+  "id": "07-missing-address-proof",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "demo-b",
+    "missing-document"
+  ],
+  "story": "A small pickle maker works from a rented room. The address differs from the photo ID and there is no proof of the business address yet.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "activities": [
+      "general_manufacturing"
+    ],
+    "special_products": [
+      "none"
+    ],
+    "annual_turnover": 600000,
+    "premises_address_matches_id": false,
+    "has_pan": true,
+    "has_potable_water": true,
+    "has_waste_disposal": true,
+    "has_insect_screens": true
+  },
+  "openIssues": [],
+  "documentsProvided": [
+    "applicant_photo",
+    "photo_id",
+    "hygiene_declaration",
+    "permissions_declaration",
+    "pan"
+  ],
+  "expected": {
+    "nextStep": "DRAFT",
+    "pathway": "REGISTRATION",
+    "requirements": {
+      "APPLICABLE": [
+        "PATH-REGISTRATION-TURNOVER",
+        "DOC-ALL-PERMISSIONS-DECLARATION",
+        "DOC-REG-PHOTO",
+        "DOC-REG-PHOTO-ID",
+        "DOC-REG-DECLARATION",
+        "COND-REG-WATER",
+        "COND-REG-WASTE",
+        "DOC-REG-PAN",
+        "DOC-REG-ADDRESS-PROOF",
+        "COND-REG-INSECT-SCREENS"
+      ],
+      "CONDITIONAL": [],
+      "UNRESOLVED": []
+    },
+    "checklist": {
+      "have": [
+        "applicant_photo",
+        "photo_id",
+        "hygiene_declaration",
+        "permissions_declaration",
+        "pan"
+      ],
+      "missing": [
+        "business_address_proof"
+      ],
+      "conditional": []
+    },
+    "issues": [],
+    "escalations": []
+  },
+  "why": "The pathway is clear. Registration needs a separate address proof when the photo ID shows another address."
+}

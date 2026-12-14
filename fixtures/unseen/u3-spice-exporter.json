@@ -1,0 +1,83 @@
+{
+  "id": "u3-spice-exporter",
+  "labelStatus": "DRAFT",
+  "labelNote": "Rule fix R1: a licence also needs the Annexure 1 self-declaration (compendium, page 5, Reg. 2.1.3), and no rule covers it yet. The story includes sales in India, but the facts list only export. The domestic activity is missing.",
+  "covers": [
+    "inter-state"
+  ],
+  "story": "A sole owner exports spices made by other companies. The turnover is Rs. 80 lakh, and some stock is also sent to buyers in other states.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": true,
+    "activities": [
+      "merchant_export"
+    ],
+    "annual_turnover": 8000000,
+    "legal_form": "proprietorship",
+    "water_source": "municipal",
+    "has_potable_water": true,
+    "has_insect_screens": true,
+    "has_waste_disposal": true,
+    "separated_from_toilet_and_drain": true
+  },
+  "openIssues": [],
+  "documentsProvided": [
+    "persons_list",
+    "photo_id_and_address_proof",
+    "premises_proof",
+    "pan",
+    "permissions_declaration",
+    "proprietorship_declaration",
+    "import_export_code",
+    "export_declaration"
+  ],
+  "expected": {
+    "nextStep": "DRAFT",
+    "pathway": "CENTRAL_LICENCE",
+    "requirements": {
+      "APPLICABLE": [
+        "PATH-CENTRAL-IMPORT-EXPORT",
+        "DOC-LIC-PROPRIETORSHIP",
+        "DOC-LIC-IEC",
+        "DOC-LIC-EXPORT-DECLARATION",
+        "DOC-ALL-PERMISSIONS-DECLARATION",
+        "DOC-LIC-PERSONS-LIST",
+        "DOC-LIC-PHOTO-ID",
+        "DOC-LIC-PAN",
+        "DOC-LIC-PREMISES-PROOF",
+        "COND-LIC-WATER",
+        "COND-LIC-INSECT-SCREENS",
+        "COND-LIC-WASTE",
+        "COND-LIC-SEPARATION"
+      ],
+      "CONDITIONAL": [
+        "DOC-LIC-SHARED-WORKSPACE",
+        "DOC-LIC-OTHER"
+      ],
+      "UNRESOLVED": []
+    },
+    "checklist": {
+      "have": [
+        "persons_list",
+        "photo_id_and_address_proof",
+        "premises_proof",
+        "pan",
+        "permissions_declaration",
+        "proprietorship_declaration",
+        "import_export_code",
+        "export_declaration"
+      ],
+      "missing": [],
+      "conditional": [
+        "shared_workspace_agreement",
+        "shared_workspace_government_certificate"
+      ]
+    },
+    "issues": [],
+    "escalations": []
+  },
+  "why": "A merchant exporter needs a central licence at any turnover, which also settles the inter-state question."
+}

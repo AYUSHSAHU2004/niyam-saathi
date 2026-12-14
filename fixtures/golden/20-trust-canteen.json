@@ -1,0 +1,90 @@
+{
+  "id": "20-trust-canteen",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "unclear-rule",
+    "escalation"
+  ],
+  "story": "A charitable trust runs a canteen with a turnover of Rs. 2 crore.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "activities": [
+      "canteen"
+    ],
+    "annual_turnover": 20000000,
+    "legal_form": "society_or_trust",
+    "uses_water_as_ingredient": true,
+    "water_source": "municipal",
+    "has_potable_water": true,
+    "has_insect_screens": true,
+    "has_waste_disposal": true,
+    "separated_from_toilet_and_drain": true
+  },
+  "openIssues": [],
+  "documentsProvided": [
+    "persons_list",
+    "photo_id",
+    "owner_address_proof",
+    "premises_proof",
+    "pan",
+    "permissions_declaration",
+    "form_ix",
+    "water_bill"
+  ],
+  "expected": {
+    "nextStep": "ESCALATE",
+    "pathway": "STATE_LICENCE",
+    "requirements": {
+      "APPLICABLE": [
+        "PATH-STATE-TURNOVER",
+        "DOC-LIC-FORM-IX",
+        "DOC-LIC-WATER-BILL",
+        "DOC-ALL-PERMISSIONS-DECLARATION",
+        "DOC-LIC-PERSONS-LIST",
+        "DOC-LIC-PHOTO-ID",
+        "DOC-LIC-PAN",
+        "DOC-LIC-PREMISES-PROOF",
+        "COND-LIC-WATER",
+        "COND-LIC-INSECT-SCREENS",
+        "COND-LIC-WASTE",
+        "COND-LIC-SEPARATION",
+        "DOC-LIC-DECLARATION"
+      ],
+      "CONDITIONAL": [
+        "DOC-LIC-OTHER",
+        "COND-LIC-TECHNICAL-PERSON-OTHER"
+      ],
+      "UNRESOLVED": [
+        "DOC-LIC-SOCIETY-OR-TRUST"
+      ]
+    },
+    "checklist": {
+      "have": [
+        "persons_list",
+        "premises_proof",
+        "pan",
+        "permissions_declaration",
+        "form_ix",
+        "water_bill",
+        "photo_id",
+        "owner_address_proof"
+      ],
+      "missing": [
+        "hygiene_declaration"
+      ],
+      "conditional": []
+    },
+    "issues": [],
+    "escalations": [
+      {
+        "reason": "RULE_UNRESOLVED",
+        "ruleId": "DOC-LIC-SOCIETY-OR-TRUST"
+      }
+    ]
+  },
+  "why": "A state licence applies by turnover, but the document list does not say which ownership proof a trust should give."
+}

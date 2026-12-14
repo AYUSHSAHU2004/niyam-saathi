@@ -1,0 +1,67 @@
+{
+  "id": "03-turnover-exactly-1.5-crore",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "threshold"
+  ],
+  "story": "A grocery shop has a turnover of exactly Rs. 1.5 crore.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "activities": [
+      "retail"
+    ],
+    "premises_address_matches_id": true,
+    "has_pan": true,
+    "legal_form": "proprietorship",
+    "water_source": "municipal",
+    "has_potable_water": true,
+    "has_insect_screens": true,
+    "has_waste_disposal": true,
+    "separated_from_toilet_and_drain": true,
+    "annual_turnover": 15000000
+  },
+  "openIssues": [],
+  "documentsProvided": [
+    "applicant_photo",
+    "photo_id",
+    "hygiene_declaration",
+    "permissions_declaration",
+    "pan"
+  ],
+  "expected": {
+    "nextStep": "DRAFT",
+    "pathway": "REGISTRATION",
+    "requirements": {
+      "APPLICABLE": [
+        "PATH-REGISTRATION-TURNOVER",
+        "DOC-ALL-PERMISSIONS-DECLARATION",
+        "DOC-REG-PHOTO",
+        "DOC-REG-PHOTO-ID",
+        "DOC-REG-DECLARATION",
+        "COND-REG-WATER",
+        "COND-REG-WASTE",
+        "DOC-REG-PAN"
+      ],
+      "CONDITIONAL": [],
+      "UNRESOLVED": []
+    },
+    "checklist": {
+      "have": [
+        "applicant_photo",
+        "photo_id",
+        "hygiene_declaration",
+        "permissions_declaration",
+        "pan"
+      ],
+      "missing": [],
+      "conditional": []
+    },
+    "issues": [],
+    "escalations": []
+  },
+  "why": "Registration covers turnover up to and including Rs. 1.5 crore."
+}

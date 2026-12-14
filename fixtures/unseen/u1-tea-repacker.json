@@ -1,0 +1,100 @@
+{
+  "id": "u1-tea-repacker",
+  "labelStatus": "DRAFT",
+  "labelNote": "Rule fix R1: a licence also needs the Annexure 1 self-declaration (compendium, page 5, Reg. 2.1.3), and no rule covers it yet. Rule fix R10: a repacker that does not name the manufacturer gives an undertaking instead of the NOC.",
+  "covers": [
+    "normal",
+    "missing-document"
+  ],
+  "story": "A partnership buys loose tea and repacks it under its own brand. Its turnover is Rs. 2.4 crore and Form IX is not ready.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "activities": [
+      "repacking"
+    ],
+    "special_products": [
+      "none"
+    ],
+    "annual_turnover": 24000000,
+    "legal_form": "partnership",
+    "uses_water_as_ingredient": false,
+    "water_source": "private_supply",
+    "has_potable_water": true,
+    "has_insect_screens": true,
+    "has_waste_disposal": true,
+    "separated_from_toilet_and_drain": true,
+    "opens_into_residential_area": false,
+    "has_technical_person": true
+  },
+  "openIssues": [],
+  "documentsProvided": [
+    "persons_list",
+    "photo_id_and_address_proof",
+    "premises_proof",
+    "pan",
+    "permissions_declaration",
+    "partnership_deed",
+    "layout_plan",
+    "unit_photos",
+    "equipment_list",
+    "recall_plan"
+  ],
+  "expected": {
+    "nextStep": "DRAFT",
+    "pathway": "STATE_LICENCE",
+    "requirements": {
+      "APPLICABLE": [
+        "PATH-STATE-TURNOVER",
+        "DOC-LIC-PARTNERSHIP",
+        "DOC-LIC-FORM-IX",
+        "DOC-ALL-PERMISSIONS-DECLARATION",
+        "DOC-LIC-PERSONS-LIST",
+        "DOC-LIC-PHOTO-ID",
+        "DOC-LIC-PAN",
+        "DOC-LIC-PREMISES-PROOF",
+        "COND-LIC-WATER",
+        "COND-LIC-INSECT-SCREENS",
+        "COND-LIC-WASTE",
+        "COND-LIC-SEPARATION",
+        "DOC-LIC-LAYOUT-PLAN",
+        "DOC-LIC-UNIT-PHOTOS",
+        "DOC-LIC-EQUIPMENT-LIST",
+        "DOC-LIC-RECALL-PLAN",
+        "COND-LIC-RESIDENTIAL-ACCESS",
+        "COND-LIC-TECHNICAL-PERSON"
+      ],
+      "CONDITIONAL": [
+        "DOC-LIC-REPACKER-NOC",
+        "DOC-LIC-OTHER"
+      ],
+      "UNRESOLVED": []
+    },
+    "checklist": {
+      "have": [
+        "persons_list",
+        "photo_id_and_address_proof",
+        "premises_proof",
+        "pan",
+        "permissions_declaration",
+        "partnership_deed",
+        "layout_plan",
+        "unit_photos",
+        "equipment_list",
+        "recall_plan"
+      ],
+      "missing": [
+        "form_ix"
+      ],
+      "conditional": [
+        "manufacturer_noc"
+      ]
+    },
+    "issues": [],
+    "escalations": []
+  },
+  "why": "A state licence applies by turnover. The manufacturer's NOC depends on whose name is on the label."
+}

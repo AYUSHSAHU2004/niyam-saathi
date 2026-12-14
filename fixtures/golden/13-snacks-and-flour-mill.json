@@ -1,0 +1,110 @@
+{
+  "id": "13-snacks-and-flour-mill",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "mixed-activities",
+    "missing-fact"
+  ],
+  "story": "A snack maker with a turnover of Rs. 30 lakh also runs a small flour mill. The water source and the technical person have not been asked about yet.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "activities": [
+      "general_manufacturing",
+      "grain_milling"
+    ],
+    "special_products": [
+      "none"
+    ],
+    "annual_turnover": 3000000,
+    "legal_form": "proprietorship",
+    "uses_water_as_ingredient": true,
+    "has_potable_water": true,
+    "has_insect_screens": true,
+    "has_waste_disposal": true,
+    "separated_from_toilet_and_drain": true,
+    "opens_into_residential_area": false
+  },
+  "openIssues": [],
+  "documentsProvided": [
+    "persons_list",
+    "photo_id",
+    "owner_address_proof",
+    "premises_proof",
+    "pan",
+    "permissions_declaration",
+    "proprietorship_declaration",
+    "layout_plan",
+    "unit_photos",
+    "equipment_list",
+    "recall_plan"
+  ],
+  "expected": {
+    "nextStep": "ASK",
+    "pathway": "STATE_LICENCE",
+    "requirements": {
+      "APPLICABLE": [
+        "PATH-STATE-GRAIN-MILLING",
+        "DOC-LIC-PROPRIETORSHIP",
+        "DOC-ALL-PERMISSIONS-DECLARATION",
+        "DOC-LIC-PERSONS-LIST",
+        "DOC-LIC-PHOTO-ID",
+        "DOC-LIC-PAN",
+        "DOC-LIC-PREMISES-PROOF",
+        "COND-LIC-WATER",
+        "COND-LIC-INSECT-SCREENS",
+        "COND-LIC-WASTE",
+        "COND-LIC-SEPARATION",
+        "DOC-LIC-LAYOUT-PLAN",
+        "DOC-LIC-UNIT-PHOTOS",
+        "DOC-LIC-EQUIPMENT-LIST",
+        "DOC-LIC-RECALL-PLAN",
+        "COND-LIC-RESIDENTIAL-ACCESS",
+        "COND-LIC-TECHNICAL-PERSON",
+        "DOC-LIC-DECLARATION"
+      ],
+      "CONDITIONAL": [
+        "DOC-LIC-OTHER"
+      ],
+      "UNRESOLVED": [
+        "DOC-LIC-WATER-REPORT",
+        "DOC-LIC-WATER-BILL",
+        "DOC-LIC-GROUNDWATER-NOC"
+      ]
+    },
+    "checklist": {
+      "have": [
+        "persons_list",
+        "premises_proof",
+        "pan",
+        "permissions_declaration",
+        "proprietorship_declaration",
+        "layout_plan",
+        "unit_photos",
+        "equipment_list",
+        "recall_plan",
+        "photo_id",
+        "owner_address_proof"
+      ],
+      "missing": [
+        "hygiene_declaration"
+      ],
+      "conditional": []
+    },
+    "issues": [
+      {
+        "type": "missing",
+        "field": "water_source"
+      },
+      {
+        "type": "missing",
+        "field": "has_technical_person"
+      }
+    ],
+    "escalations": []
+  },
+  "why": "Grain milling needs a state licence at any turnover. The pathway is settled, but two facts are still needed for the checklist."
+}

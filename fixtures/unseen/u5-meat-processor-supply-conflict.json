@@ -1,0 +1,65 @@
+{
+  "id": "u5-meat-processor-supply-conflict",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "conflict",
+    "inter-state"
+  ],
+  "story": "A frozen kebab company with a turnover of Rs. 6 crore says it sells only in its own state, but an uploaded invoice shows a buyer in another state.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "activities": [
+      "meat_processing"
+    ],
+    "special_products": [
+      "none"
+    ],
+    "annual_turnover": 60000000
+  },
+  "openIssues": [
+    {
+      "type": "conflict",
+      "field": "supplies_other_states",
+      "values": [
+        {
+          "value": false,
+          "source": "speech"
+        },
+        {
+          "value": true,
+          "source": "document"
+        }
+      ],
+      "timesAsked": 0
+    }
+  ],
+  "documentsProvided": [],
+  "expected": {
+    "nextStep": "ASK",
+    "pathway": null,
+    "requirements": {
+      "APPLICABLE": [],
+      "CONDITIONAL": [],
+      "UNRESOLVED": [
+        "PATH-UNCLEAR-INTERSTATE-SUPPLY",
+        "PATH-STATE-TURNOVER"
+      ]
+    },
+    "checklist": {
+      "have": [],
+      "missing": [],
+      "conditional": []
+    },
+    "issues": [
+      {
+        "type": "conflict",
+        "field": "supplies_other_states"
+      }
+    ],
+    "escalations": []
+  },
+  "why": "Turnover points to a state licence, but a central licence stays possible until the conflict about other states is settled."
+}

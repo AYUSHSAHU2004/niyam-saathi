@@ -1,0 +1,106 @@
+{
+  "id": "09-production-opens-into-home",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "demo-d",
+    "not-met"
+  ],
+  "story": "A home-based laddoo maker has grown to a turnover of Rs. 1.9 crore and has the documents, but the production area opens directly into the home.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "activities": [
+      "general_manufacturing"
+    ],
+    "special_products": [
+      "none"
+    ],
+    "annual_turnover": 19000000,
+    "legal_form": "proprietorship",
+    "uses_water_as_ingredient": true,
+    "water_source": "municipal",
+    "has_potable_water": true,
+    "has_insect_screens": true,
+    "has_waste_disposal": true,
+    "separated_from_toilet_and_drain": true,
+    "opens_into_residential_area": true,
+    "has_technical_person": true
+  },
+  "openIssues": [],
+  "documentsProvided": [
+    "persons_list",
+    "photo_id",
+    "owner_address_proof",
+    "premises_proof",
+    "pan",
+    "permissions_declaration",
+    "proprietorship_declaration",
+    "water_bill",
+    "layout_plan",
+    "unit_photos",
+    "equipment_list",
+    "recall_plan",
+    "hygiene_declaration"
+  ],
+  "expected": {
+    "nextStep": "DRAFT",
+    "pathway": "STATE_LICENCE",
+    "requirements": {
+      "APPLICABLE": [
+        "PATH-STATE-TURNOVER",
+        "DOC-LIC-PROPRIETORSHIP",
+        "DOC-LIC-WATER-BILL",
+        "DOC-ALL-PERMISSIONS-DECLARATION",
+        "DOC-LIC-PERSONS-LIST",
+        "DOC-LIC-PHOTO-ID",
+        "DOC-LIC-PAN",
+        "DOC-LIC-PREMISES-PROOF",
+        "COND-LIC-WATER",
+        "COND-LIC-INSECT-SCREENS",
+        "COND-LIC-WASTE",
+        "COND-LIC-SEPARATION",
+        "DOC-LIC-LAYOUT-PLAN",
+        "DOC-LIC-UNIT-PHOTOS",
+        "DOC-LIC-EQUIPMENT-LIST",
+        "DOC-LIC-RECALL-PLAN",
+        "COND-LIC-RESIDENTIAL-ACCESS",
+        "COND-LIC-TECHNICAL-PERSON",
+        "DOC-LIC-DECLARATION"
+      ],
+      "CONDITIONAL": [
+        "DOC-LIC-OTHER"
+      ],
+      "UNRESOLVED": []
+    },
+    "checklist": {
+      "have": [
+        "persons_list",
+        "premises_proof",
+        "pan",
+        "permissions_declaration",
+        "proprietorship_declaration",
+        "water_bill",
+        "layout_plan",
+        "unit_photos",
+        "equipment_list",
+        "recall_plan",
+        "photo_id",
+        "owner_address_proof",
+        "hygiene_declaration"
+      ],
+      "missing": [],
+      "conditional": []
+    },
+    "issues": [
+      {
+        "type": "not_met",
+        "field": "opens_into_residential_area"
+      }
+    ],
+    "escalations": []
+  },
+  "why": "A state licence applies by turnover. The premises condition applies too and is not met."
+}

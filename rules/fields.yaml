@@ -113,6 +113,15 @@ fields:
       hinglish: Kya aap doosre states ke customers ya dukaanon ko khane ka saamaan bhejte hain?
     whyItMatters: The official material does not clearly say whether this counts as doing business in more than one state.
 
+  - name: manufacturers_in_multiple_states
+    type: boolean
+    critical: true
+    question:
+      en: Are the manufacturers that make your products located in more than one state?
+      hi: क्या आपके प्रोडक्ट बनाने वाले निर्माता एक से ज़्यादा राज्यों में हैं?
+      hinglish: Kya aapke product banane wale manufacturer ek se zyada states mein hain?
+    whyItMatters: The official material says this is considered for relabellers, but does not clearly say how.
+
   - name: premises_location
     type: enum
     critical: true
@@ -152,6 +161,15 @@ fields:
       hi: बिज़नेस किसका है - एक व्यक्ति का, पार्टनरशिप का, कंपनी का, कोऑपरेटिव का, या किसी और सोसाइटी या ट्रस्ट का?
       hinglish: Business kiska hai - ek vyakti ka, partnership ka, company ka, cooperative ka, ya kisi aur society ya trust ka?
     whyItMatters: The ownership proof needed for a licence depends on this.
+
+  - name: head_office_has_food_activity
+    type: boolean
+    critical: false
+    question:
+      en: Is food also made, stored or sold at your head office address?
+      hi: क्या आपके हेड ऑफ़िस के पते पर भी खाने का सामान बनता, रखा या बिकता है?
+      hinglish: Kya aapke head office ke address par bhi khane ka saamaan banta, rakha ya bikta hai?
+    whyItMatters: With premises in several states, the central licence is for the head office. Factory documents go with it only if food is handled there.
 
   - name: premises_address_matches_id
     type: boolean
@@ -248,6 +266,15 @@ fields:
       hi: क्या प्रोडक्शन की देखरेख साइंस, फ़ूड टेक्नोलॉजी या केटरिंग की डिग्री या डिप्लोमा वाला कोई व्यक्ति करता है?
       hinglish: Kya production ki dekhrekh science, food technology ya catering ki degree ya diploma wala koi vyakti karta hai?
     whyItMatters: A licensed manufacturer must employ at least one qualified technical person.
+
+  - name: has_own_laboratory
+    type: boolean
+    critical: false
+    question:
+      en: Do you have your own laboratory to test your oil?
+      hi: क्या तेल की जाँच के लिए आपके पास अपनी लैब है?
+      hinglish: Kya tel ki jaanch ke liye aapke paas apni lab hai?
+    whyItMatters: An edible oil maker can get a licence only with its own testing laboratory.
 
 derivedFields:
   - name: pathway

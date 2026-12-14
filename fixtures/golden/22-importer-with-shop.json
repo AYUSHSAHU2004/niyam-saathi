@@ -1,0 +1,92 @@
+{
+  "id": "22-importer-with-shop",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "mixed-activities",
+    "missing-document"
+  ],
+  "story": "A partnership imports olive oil and sells it in its own shop. Its turnover is Rs. 40 lakh and it has no recall plan yet.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "activities": [
+      "import",
+      "retail"
+    ],
+    "annual_turnover": 4000000,
+    "legal_form": "partnership",
+    "water_source": "municipal",
+    "has_potable_water": true,
+    "has_insect_screens": true,
+    "has_waste_disposal": true,
+    "separated_from_toilet_and_drain": true
+  },
+  "openIssues": [],
+  "documentsProvided": [
+    "persons_list",
+    "photo_id",
+    "owner_address_proof",
+    "premises_proof",
+    "pan",
+    "permissions_declaration",
+    "partnership_deed",
+    "form_ix",
+    "import_export_code"
+  ],
+  "expected": {
+    "nextStep": "DRAFT",
+    "pathway": "CENTRAL_LICENCE",
+    "requirements": {
+      "APPLICABLE": [
+        "PATH-CENTRAL-IMPORT-EXPORT",
+        "DOC-LIC-PARTNERSHIP",
+        "DOC-LIC-FORM-IX",
+        "DOC-LIC-RECALL-PLAN",
+        "DOC-LIC-IEC",
+        "DOC-ALL-PERMISSIONS-DECLARATION",
+        "DOC-LIC-PERSONS-LIST",
+        "DOC-LIC-PHOTO-ID",
+        "DOC-LIC-PAN",
+        "DOC-LIC-PREMISES-PROOF",
+        "COND-LIC-WATER",
+        "COND-LIC-INSECT-SCREENS",
+        "COND-LIC-WASTE",
+        "COND-LIC-SEPARATION",
+        "DOC-LIC-DECLARATION"
+      ],
+      "CONDITIONAL": [
+        "DOC-LIC-SHARED-WORKSPACE",
+        "DOC-LIC-OTHER",
+        "COND-LIC-TECHNICAL-PERSON-OTHER"
+      ],
+      "UNRESOLVED": []
+    },
+    "checklist": {
+      "have": [
+        "persons_list",
+        "premises_proof",
+        "pan",
+        "permissions_declaration",
+        "partnership_deed",
+        "form_ix",
+        "import_export_code",
+        "photo_id",
+        "owner_address_proof"
+      ],
+      "missing": [
+        "recall_plan",
+        "hygiene_declaration"
+      ],
+      "conditional": [
+        "shared_workspace_agreement",
+        "shared_workspace_government_certificate"
+      ]
+    },
+    "issues": [],
+    "escalations": []
+  },
+  "why": "Importing needs a central licence at any turnover. The shop alone would need registration."
+}

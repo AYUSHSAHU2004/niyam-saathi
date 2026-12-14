@@ -1,0 +1,49 @@
+{
+  "id": "19-turnover-not-given",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "missing-fact"
+  ],
+  "story": "A new bakery has given every other pathway fact but not its turnover.",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "activities": [
+      "general_manufacturing"
+    ],
+    "special_products": [
+      "none"
+    ]
+  },
+  "openIssues": [],
+  "documentsProvided": [],
+  "expected": {
+    "nextStep": "ASK",
+    "pathway": null,
+    "requirements": {
+      "APPLICABLE": [],
+      "CONDITIONAL": [],
+      "UNRESOLVED": [
+        "PATH-CENTRAL-TURNOVER",
+        "PATH-STATE-TURNOVER",
+        "PATH-REGISTRATION-TURNOVER"
+      ]
+    },
+    "checklist": {
+      "have": [],
+      "missing": [],
+      "conditional": []
+    },
+    "issues": [
+      {
+        "type": "missing",
+        "field": "annual_turnover"
+      }
+    ],
+    "escalations": []
+  },
+  "why": "Turnover decides between all three pathways here, so it must be asked first."
+}

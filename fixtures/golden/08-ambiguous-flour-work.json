@@ -1,0 +1,125 @@
+{
+  "id": "08-ambiguous-flour-work",
+  "labelStatus": "VERIFIED",
+  "covers": [
+    "demo-c",
+    "ambiguous"
+  ],
+  "story": "A user with a turnover of Rs. 10 lakh says only: \"Main aate ka kaam karta hoon.\" This could mean running a flour mill, or just repacking or selling flour. When asked, they say they run a small mill (chakki).",
+  "facts": {
+    "has_existing_fssai_licence": false,
+    "premises_location": "ordinary",
+    "sells_on_own_platform": false,
+    "premises_in_multiple_states": false,
+    "supplies_other_states": false,
+    "special_products": [
+      "none"
+    ],
+    "annual_turnover": 1000000,
+    "registered_street_vendor": false,
+    "legal_form": "proprietorship",
+    "premises_address_matches_id": true,
+    "has_pan": true,
+    "uses_water_as_ingredient": false,
+    "has_potable_water": true,
+    "has_insect_screens": true,
+    "has_waste_disposal": true,
+    "separated_from_toilet_and_drain": true,
+    "opens_into_residential_area": false,
+    "has_technical_person": true,
+    "water_source": "municipal"
+  },
+  "openIssues": [
+    {
+      "type": "ambiguous",
+      "field": "activities",
+      "said": "Main aate ka kaam karta hoon.",
+      "timesAsked": 0
+    }
+  ],
+  "documentsProvided": [
+    "photo_id",
+    "pan"
+  ],
+  "expected": {
+    "nextStep": "ASK",
+    "pathway": null,
+    "requirements": {
+      "APPLICABLE": [],
+      "CONDITIONAL": [],
+      "UNRESOLVED": [
+        "ESC-ACTIVITY-NOT-COVERED"
+      ]
+    },
+    "checklist": {
+      "have": [],
+      "missing": [],
+      "conditional": []
+    },
+    "issues": [
+      {
+        "type": "ambiguous",
+        "field": "activities"
+      }
+    ],
+    "escalations": []
+  },
+  "why": "The activity is not known, so no pathway is given. The answer decides it: milling needs a state licence at any turnover, while repacking or selling flour at this turnover needs registration.",
+  "change": {
+    "field": "activities",
+    "value": [
+      "grain_milling"
+    ],
+    "expected": {
+      "nextStep": "DRAFT",
+      "pathway": "STATE_LICENCE",
+      "requirements": {
+        "APPLICABLE": [
+          "PATH-STATE-GRAIN-MILLING",
+          "DOC-ALL-PERMISSIONS-DECLARATION",
+          "DOC-LIC-PERSONS-LIST",
+          "DOC-LIC-DECLARATION",
+          "DOC-LIC-PHOTO-ID",
+          "DOC-LIC-PAN",
+          "DOC-LIC-PREMISES-PROOF",
+          "DOC-LIC-PROPRIETORSHIP",
+          "DOC-LIC-LAYOUT-PLAN",
+          "DOC-LIC-UNIT-PHOTOS",
+          "DOC-LIC-EQUIPMENT-LIST",
+          "DOC-LIC-RECALL-PLAN",
+          "COND-LIC-WATER",
+          "COND-LIC-INSECT-SCREENS",
+          "COND-LIC-WASTE",
+          "COND-LIC-SEPARATION",
+          "COND-LIC-RESIDENTIAL-ACCESS",
+          "COND-LIC-TECHNICAL-PERSON"
+        ],
+        "CONDITIONAL": [
+          "DOC-LIC-OTHER"
+        ],
+        "UNRESOLVED": []
+      },
+      "checklist": {
+        "have": [
+          "photo_id",
+          "pan"
+        ],
+        "missing": [
+          "permissions_declaration",
+          "persons_list",
+          "hygiene_declaration",
+          "owner_address_proof",
+          "premises_proof",
+          "proprietorship_declaration",
+          "layout_plan",
+          "unit_photos",
+          "equipment_list",
+          "recall_plan"
+        ],
+        "conditional": []
+      },
+      "issues": [],
+      "escalations": []
+    }
+  }
+}
