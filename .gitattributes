@@ -1,0 +1,4 @@
+# These run in Linux containers, so they need Linux line endings
+mvnw text eol=lf
+*.sh text eol=lf
+Dockerfile text eol=lf

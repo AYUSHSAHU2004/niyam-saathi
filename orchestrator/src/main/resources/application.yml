@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: orchestrator
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/niyam_saathi}
+    username: ${DB_USER:niyam}
+    password: ${DB_PASSWORD:niyam_local_only}
+    hikari:
+      connection-timeout: 3000
+
+ai-service:
+  url: ${AI_SERVICE_URL:http://localhost:8000}

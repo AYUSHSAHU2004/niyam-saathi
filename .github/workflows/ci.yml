@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  spec:
+    name: Corpus, rules, fixtures and contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: "**/requirements*.txt"
+      - run: pip install -r corpus/requirements.txt -r rules/requirements.txt -r docs/api/requirements.txt
+      - run: pytest corpus rules fixtures docs
+
+  orchestrator:
+    name: Orchestrator
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: orchestrator
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      # "sh", because Git on Windows does not keep the file's permission to run
+      - run: sh mvnw -B -ntp verify
+
+  ai-service:
+    name: AI service
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-service
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: "**/requirements*.txt"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  stack:
+    name: Docker compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --detach --wait --wait-timeout 300
+      - name: Every service is reachable through the frontend
+        run: |
+          health=$(curl --fail --silent http://localhost:3000/api/health)
+          echo "$health"
+          echo "$health" | jq --exit-status '.status == "ok" and .database == "ok" and .aiService == "ok"'
+      - if: failure()
+        run: docker compose logs

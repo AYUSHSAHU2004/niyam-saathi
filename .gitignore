@@ -1,0 +1,19 @@
+.env
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+
+# Java
+target/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Editors
+.idea/
+.vscode/
+.DS_Store

@@ -1,0 +1,272 @@
+openapi: 3.1.0
+info:
+  title: Niyam Saathi AI service
+  version: 0.1.0
+  description: |
+    Called only by the orchestrator. It reads, listens, speaks, searches and explains.
+
+    It never decides eligibility. No response here contains a pathway or a requirement status (Hard rule 2).
+
+    `x-phase` is the phase that builds an endpoint. Only `/health` exists after Phase 5. Later phases may refine their
+    endpoints, and must change this file first.
+servers:
+  - url: http://localhost:8000
+
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Is the service running?
+      x-phase: 5
+      responses:
+        "200":
+          description: Running
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Health"}
+
+  /search:
+    post:
+      operationId: searchCorpus
+      summary: Find passages in the official material. Used only for explanations and citations.
+      x-phase: 10
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query]
+              properties:
+                query: {type: string}
+                limit: {type: integer, minimum: 1, maximum: 20, default: 5}
+      responses:
+        "200":
+          description: Passages, best match first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [passages]
+                properties:
+                  passages:
+                    type: array
+                    items: {$ref: "#/components/schemas/Passage"}
+
+  /extract-facts:
+    post:
+      operationId: extractFacts
+      summary: Find profile facts in what the user said
+      description: A fact that was not stated is returned with a null value. It is never guessed.
+      x-phase: 11
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text, fields]
+              properties:
+                text: {type: string, description: "Hindi, Hinglish or English"}
+                fields:
+                  type: array
+                  description: Names from rules/fields.yaml to look for
+                  items: {type: string}
+      responses:
+        "200":
+          description: One entry for each requested field
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [facts, model]
+                properties:
+                  facts:
+                    type: array
+                    items: {$ref: "#/components/schemas/ExtractedFact"}
+                  model: {$ref: "#/components/schemas/ModelInfo"}
+
+  /explain:
+    post:
+      operationId: explain
+      summary: Put a finished determination into simple language
+      description: |
+        The orchestrator has already decided the statuses. Text with a forbidden phrase, or with a claim that has no
+        citation, is blocked and never returned.
+      x-phase: 12
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [language, determination, passages]
+              properties:
+                language: {$ref: "#/components/schemas/Language"}
+                determination:
+                  type: object
+                  description: The Determination from the orchestrator contract. Read only.
+                passages:
+                  type: array
+                  items: {$ref: "#/components/schemas/Passage"}
+      responses:
+        "200":
+          description: Explanation in which every claim has a citation
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [claims, model]
+                properties:
+                  claims:
+                    type: array
+                    items:
+                      type: object
+                      required: [text, citations]
+                      properties:
+                        text: {type: string}
+                        citations:
+                          type: array
+                          minItems: 1
+                          items: {$ref: "#/components/schemas/Citation"}
+                  model: {$ref: "#/components/schemas/ModelInfo"}
+        "422":
+          description: The generated text was blocked by the safety check
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+
+  /read-document:
+    post:
+      operationId: readDocument
+      summary: Read the fields of an uploaded fake or test document
+      description: ID numbers are masked before they are returned.
+      x-phase: 13
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, documentType]
+              properties:
+                file: {type: string, contentMediaType: application/octet-stream}
+                documentType: {type: string, description: A document key from rules/rules.yaml}
+      responses:
+        "200":
+          description: What could be read
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [readable, facts, model]
+                properties:
+                  readable: {type: boolean}
+                  expiresOn: {type: ["string", "null"], format: date}
+                  facts:
+                    type: array
+                    items: {$ref: "#/components/schemas/ExtractedFact"}
+                  model: {$ref: "#/components/schemas/ModelInfo"}
+
+  /transcribe:
+    post:
+      operationId: transcribe
+      summary: Speech to text
+      x-phase: 14
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [audio]
+              properties:
+                audio: {type: string, contentMediaType: application/octet-stream}
+      responses:
+        "200":
+          description: Transcript
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [text, confidence, model]
+                properties:
+                  text: {type: string}
+                  confidence: {type: ["number", "null"], minimum: 0, maximum: 1}
+                  model: {$ref: "#/components/schemas/ModelInfo"}
+
+  /speak:
+    post:
+      operationId: speak
+      summary: Text to speech
+      x-phase: 15
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text, language]
+              properties:
+                text: {type: string}
+                language: {$ref: "#/components/schemas/Language"}
+                speed: {type: number, minimum: 0.5, maximum: 1.5, default: 1}
+      responses:
+        "200":
+          description: Audio
+          content:
+            audio/mpeg: {}
+
+components:
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [ok]}
+
+    Language:
+      type: string
+      enum: [hi, hinglish]
+      description: Language of the reply. hi is Devanagari, hinglish is Hindi in Roman script.
+
+    Citation:
+      type: object
+      required: [file, page, clause, quote]
+      properties:
+        file: {type: string}
+        page: {type: integer, minimum: 1}
+        clause: {type: string}
+        quote: {type: string}
+
+    Passage:
+      type: object
+      required: [file, page, clause, text]
+      properties:
+        file: {type: string}
+        page: {type: integer, minimum: 1}
+        clause: {type: ["string", "null"]}
+        text: {type: string}
+
+    ExtractedFact:
+      type: object
+      required: [field, value, confidence, evidenceQuote]
+      properties:
+        field: {type: string}
+        value: {description: "Null if it was not stated. Money is in rupees."}
+        confidence: {type: ["number", "null"], minimum: 0, maximum: 1}
+        evidenceQuote: {type: ["string", "null"], description: "The exact words that state the fact"}
+
+    ModelInfo:
+      type: object
+      description: Saved in the audit trail
+      required: [provider, name]
+      properties:
+        provider: {type: string}
+        name: {type: string}
+
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message: {type: string}

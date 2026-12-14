@@ -1,0 +1,528 @@
+openapi: 3.1.0
+info:
+  title: Niyam Saathi orchestrator
+  version: 0.1.0
+  description: |
+    Called by the frontend. It owns the session, the business profile, the rules engine and the decision pack.
+
+    Pathways and requirement statuses come only from the rules engine (Hard rule 2). Nothing is ever submitted to an
+    authority, and every mock output is marked "MOCK — NOT SUBMITTED" (Hard rule 4).
+
+    `x-phase` is the phase that builds an endpoint. Only `/health` exists after Phase 5. Later phases may refine their
+    endpoints, and must change this file first.
+servers:
+  - url: http://localhost:8080
+
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Is the service running, and what can it reach?
+      description: The AI service is optional here, because typed input works without it.
+      x-phase: 5
+      responses:
+        "200":
+          description: The orchestrator and its database work
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Health"}
+        "503":
+          description: The database cannot be reached
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Health"}
+
+  /sessions:
+    post:
+      operationId: createSession
+      summary: Start a session
+      x-phase: 6
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [language]
+              properties:
+                language: {$ref: "#/components/schemas/Language"}
+      responses:
+        "201":
+          description: Started
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Session"}
+
+  /sessions/{sessionId}:
+    parameters:
+      - {$ref: "#/components/parameters/SessionId"}
+    get:
+      operationId: getSession
+      summary: The session with its profile
+      x-phase: 6
+      responses:
+        "200":
+          description: Current state
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Session"}
+        "404": {$ref: "#/components/responses/NotFound"}
+
+  /sessions/{sessionId}/organizer-profile:
+    parameters:
+      - {$ref: "#/components/parameters/SessionId"}
+    post:
+      operationId: uploadOrganizerProfile
+      summary: Pre-fill the profile from an organizer's file
+      description: Each fact gets the source "organizer". Critical facts are still read back to the user.
+      x-phase: 6
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [facts]
+              properties:
+                facts:
+                  type: object
+                  description: Field names from rules/fields.yaml with their values
+                  additionalProperties: true
+      responses:
+        "200":
+          description: Updated session
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Session"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "404": {$ref: "#/components/responses/NotFound"}
+
+  /sessions/{sessionId}/facts/{field}:
+    parameters:
+      - {$ref: "#/components/parameters/SessionId"}
+      - name: field
+        in: path
+        required: true
+        description: A name from rules/fields.yaml
+        schema: {type: string}
+    put:
+      operationId: setFact
+      summary: Enter, confirm or correct one fact
+      description: Runs the rules again and records what changed.
+      x-phase: 6
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [value, confirmed]
+              properties:
+                value: {description: "Boolean, number, text or list, as fields.yaml says"}
+                confirmed: {type: boolean, description: "True when the user agreed to the value that was read back"}
+                reason: {type: string, description: Why the value changed}
+      responses:
+        "200":
+          description: Updated session
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Session"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "404": {$ref: "#/components/responses/NotFound"}
+
+  /sessions/{sessionId}/next-question:
+    parameters:
+      - {$ref: "#/components/parameters/SessionId"}
+    get:
+      operationId: getNextQuestion
+      summary: The one question to ask now
+      x-phase: 6
+      responses:
+        "200":
+          description: The missing or open fact that would change the pathway most
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Question"}
+        "204":
+          description: Nothing left to ask
+        "404": {$ref: "#/components/responses/NotFound"}
+
+  /sessions/{sessionId}/determination:
+    parameters:
+      - {$ref: "#/components/parameters/SessionId"}
+    get:
+      operationId: getDetermination
+      summary: The latest result of the rules engine
+      x-phase: 7
+      responses:
+        "200":
+          description: Latest determination
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Determination"}
+        "404": {$ref: "#/components/responses/NotFound"}
+
+  /sessions/{sessionId}/issues:
+    parameters:
+      - {$ref: "#/components/parameters/SessionId"}
+    get:
+      operationId: listIssues
+      summary: Missing, conflicting, ambiguous and unmet points
+      x-phase: 8
+      responses:
+        "200":
+          description: Open issues
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/Issue"}
+        "404": {$ref: "#/components/responses/NotFound"}
+
+  /sessions/{sessionId}/escalations:
+    parameters:
+      - {$ref: "#/components/parameters/SessionId"}
+    get:
+      operationId: listEscalations
+      summary: Questions that only the authority can settle
+      x-phase: 9
+      responses:
+        "200":
+          description: Escalations
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/Escalation"}
+        "404": {$ref: "#/components/responses/NotFound"}
+
+  /sessions/{sessionId}/messages:
+    parameters:
+      - {$ref: "#/components/parameters/SessionId"}
+    post:
+      operationId: sendMessage
+      summary: Send what the user typed or said
+      x-phase: 11
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: {type: string}
+      responses:
+        "200":
+          description: The reply and the updated session
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Reply"}
+        "404": {$ref: "#/components/responses/NotFound"}
+
+  /sessions/{sessionId}/documents:
+    parameters:
+      - {$ref: "#/components/parameters/SessionId"}
+    post:
+      operationId: uploadDocument
+      summary: Upload a fake or test document
+      x-phase: 13
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, type]
+              properties:
+                file: {type: string, contentMediaType: application/octet-stream}
+                type: {type: string, description: A document key from rules/rules.yaml}
+      responses:
+        "201":
+          description: Read and compared with the profile
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Document"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "404": {$ref: "#/components/responses/NotFound"}
+
+  /sessions/{sessionId}/audio:
+    parameters:
+      - {$ref: "#/components/parameters/SessionId"}
+    post:
+      operationId: sendAudio
+      summary: Send a push-to-talk recording
+      x-phase: 15
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [audio]
+              properties:
+                audio: {type: string, contentMediaType: application/octet-stream}
+      responses:
+        "200":
+          description: The reply and the updated session
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Reply"}
+        "404": {$ref: "#/components/responses/NotFound"}
+
+  /sessions/{sessionId}/checklist:
+    parameters:
+      - {$ref: "#/components/parameters/SessionId"}
+    get:
+      operationId: getChecklist
+      summary: Documents the user has, is missing, or may need
+      x-phase: 16
+      responses:
+        "200":
+          description: Checklist
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Checklist"}
+        "404": {$ref: "#/components/responses/NotFound"}
+
+  /sessions/{sessionId}/mock-application:
+    parameters:
+      - {$ref: "#/components/parameters/SessionId"}
+    get:
+      operationId: getMockApplication
+      summary: A watermarked mock application, filled from verified facts only
+      x-phase: 16
+      responses:
+        "200":
+          description: Marked "MOCK — NOT SUBMITTED" on every page
+          content:
+            application/pdf: {}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409":
+          description: The case is escalated, so there is a letter instead of an application
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+
+  /sessions/{sessionId}/escalation-letter:
+    parameters:
+      - {$ref: "#/components/parameters/SessionId"}
+    get:
+      operationId: getEscalationLetter
+      summary: A letter with the question for the authority
+      x-phase: 16
+      responses:
+        "200":
+          description: Marked "MOCK — NOT SUBMITTED" on every page
+          content:
+            application/pdf: {}
+        "404": {$ref: "#/components/responses/NotFound"}
+
+  /sessions/{sessionId}/decision-pack:
+    parameters:
+      - {$ref: "#/components/parameters/SessionId"}
+    get:
+      operationId: getDecisionPack
+      summary: The regulatory-readiness decision pack
+      x-phase: 17
+      responses:
+        "200":
+          description: HTML or PDF, by the Accept header
+          content:
+            text/html: {}
+            application/pdf: {}
+        "404": {$ref: "#/components/responses/NotFound"}
+
+components:
+  parameters:
+    SessionId:
+      name: sessionId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+
+  responses:
+    NotFound:
+      description: No such session, or nothing to show yet
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    BadRequest:
+      description: An unknown field, or a value that does not fit it
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+
+  schemas:
+    Health:
+      type: object
+      required: [status, database, aiService]
+      properties:
+        status: {type: string, enum: [ok, down]}
+        database: {type: string, enum: [ok, down]}
+        aiService: {type: string, enum: [ok, down]}
+
+    Language:
+      type: string
+      enum: [hi, hinglish]
+      description: Language of the reply. hi is Devanagari, hinglish is Hindi in Roman script.
+
+    SessionState:
+      type: string
+      enum: [INTAKE, CLARIFY, DETERMINE, CHECKLIST, DRAFT, ESCALATE, PACK]
+
+    Session:
+      type: object
+      required: [id, state, language, createdAt, profile]
+      properties:
+        id: {type: string, format: uuid}
+        state: {$ref: "#/components/schemas/SessionState"}
+        language: {$ref: "#/components/schemas/Language"}
+        createdAt: {type: string, format: date-time}
+        profile:
+          type: object
+          description: Field names from rules/fields.yaml
+          additionalProperties: {$ref: "#/components/schemas/ProfileField"}
+
+    ProfileField:
+      type: object
+      required: [value, source, confidence, status, evidenceQuote]
+      properties:
+        value: {description: "Null when the status is missing"}
+        source:
+          type: ["string", "null"]
+          enum: [organizer, speech, document, user_confirmed, null]
+        confidence: {type: ["number", "null"], minimum: 0, maximum: 1}
+        status: {$ref: "#/components/schemas/FieldStatus"}
+        evidenceQuote: {type: ["string", "null"]}
+
+    FieldStatus:
+      type: string
+      enum: [missing, provided, conflicting, verified]
+
+    Question:
+      type: object
+      required: [field, text, kind]
+      properties:
+        field: {type: string}
+        text: {type: string, description: In the session's language}
+        kind: {type: string, enum: [ask, confirm], description: confirm reads a critical fact back to the user}
+
+    Citation:
+      type: object
+      required: [file, page, clause, quote]
+      properties:
+        file: {type: string}
+        page: {type: integer, minimum: 1}
+        clause: {type: string}
+        quote: {type: string}
+
+    Pathway:
+      type: string
+      enum: [REGISTRATION, STATE_LICENCE, CENTRAL_LICENCE]
+
+    RequirementStatus:
+      type: string
+      enum: [APPLICABLE, CONDITIONAL, INAPPLICABLE, UNRESOLVED]
+
+    Requirement:
+      type: object
+      required: [ruleId, status, explanation, citations]
+      properties:
+        ruleId: {type: string}
+        status: {$ref: "#/components/schemas/RequirementStatus"}
+        explanation: {type: string}
+        citations:
+          type: array
+          minItems: 1
+          items: {$ref: "#/components/schemas/Citation"}
+
+    Determination:
+      type: object
+      required: [pathway, requirements, ruleTrace, diffFromPrevious, createdAt]
+      properties:
+        pathway:
+          description: Null while a fact is missing or the case is out of scope
+          oneOf:
+            - {$ref: "#/components/schemas/Pathway"}
+            - {type: "null"}
+        requirements:
+          type: array
+          items: {$ref: "#/components/schemas/Requirement"}
+        ruleTrace:
+          type: array
+          items:
+            type: object
+            required: [ruleId, result, facts]
+            properties:
+              ruleId: {type: string}
+              result: {type: string, enum: ["TRUE", "FALSE", "UNKNOWN"]}
+              facts:
+                type: object
+                description: The values the rule looked at
+                additionalProperties: true
+        diffFromPrevious:
+          type: ["string", "null"]
+          description: For example "Pathway changed from X to Y because field Z changed"
+        createdAt: {type: string, format: date-time}
+
+    Issue:
+      type: object
+      required: [type, fields, questionToAsk, timesAsked]
+      properties:
+        type: {type: string, enum: [missing, conflict, ambiguous, not_met]}
+        fields:
+          type: array
+          items: {type: string}
+        questionToAsk: {type: ["string", "null"]}
+        timesAsked: {type: integer, minimum: 0}
+
+    Escalation:
+      type: object
+      required: [reason, facts, citations, questionForAuthority]
+      properties:
+        reason: {$ref: "#/components/schemas/EscalationReason"}
+        facts: {type: object, additionalProperties: true}
+        citations:
+          type: array
+          items: {$ref: "#/components/schemas/Citation"}
+        questionForAuthority: {type: ["string", "null"]}
+
+    EscalationReason:
+      type: string
+      description: The triggers in Hard rule 7
+      enum: [RULE_UNRESOLVED, STILL_OPEN_AFTER_TWO_ASKS, LOW_CONFIDENCE, OUT_OF_SCOPE, GUARANTEE_REQUESTED]
+
+    Document:
+      type: object
+      required: [type, extractedFields, issues]
+      properties:
+        type: {type: string}
+        extractedFields:
+          type: object
+          description: ID numbers are masked
+          additionalProperties: true
+        issues:
+          type: array
+          items: {type: string}
+
+    Checklist:
+      type: object
+      required: [have, missing, conditional]
+      properties:
+        have: {type: array, items: {type: string}}
+        missing: {type: array, items: {type: string}}
+        conditional: {type: array, items: {type: string}}
+
+    Reply:
+      type: object
+      required: [text, session]
+      properties:
+        text: {type: string}
+        session: {$ref: "#/components/schemas/Session"}
+
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message: {type: string}

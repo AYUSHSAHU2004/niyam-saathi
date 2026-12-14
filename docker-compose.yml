@@ -1,0 +1,60 @@
+# Everything works without a .env file. Copy .env.example to .env to change a port or the password.
+name: niyam-saathi
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: niyam_saathi
+      POSTGRES_USER: niyam
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-niyam_local_only}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U niyam -d niyam_saathi"]
+      interval: 3s
+      retries: 20
+
+  ai-service:
+    build: ./ai-service
+    ports:
+      - "127.0.0.1:${AI_SERVICE_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      retries: 10
+
+  orchestrator:
+    build: ./orchestrator
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/niyam_saathi
+      DB_USER: niyam
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-niyam_local_only}
+      AI_SERVICE_URL: http://ai-service:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ORCHESTRATOR_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      start_period: 60s
+      retries: 10
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      orchestrator:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--output-document=/dev/null", "http://127.0.0.1:8080/"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
