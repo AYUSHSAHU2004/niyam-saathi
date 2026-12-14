@@ -1,0 +1,93 @@
+# Rules with unclear sources
+
+The official sources are unclear or disagree on these points. The recommendations were accepted on 2026-12-14, and item 6 was
+settled the same day by adding the missing notices. Every item is `REVIEWED` in `rules.yaml`. "Now" is what the rule does.
+
+This is our reading of the sources, not an official FSSAI interpretation.
+
+## 1. Selling through your own website
+
+Rule: `PATH-CENTRAL-OWN-PLATFORM`
+
+- **Sources:** The eligibility sheet puts e-commerce under Central Licence at any turnover (page 6). The 2022 FAQs say a business selling on its own platform needs the e-commerce licence "also" (page 11, Q80).
+- **Unclear:** Even a tiny home kitchen with its own website would need a central licence. The FAQ is older than the 2026 changes.
+- **Now:** Central licence.
+- **Recommendation:** Keep it. Both sources agree.
+
+## 2. Sending food to other states from one location
+
+Rule: `PATH-UNCLEAR-INTERSTATE-SUPPLY`
+
+- **Sources:** The 2026 eligibility sheet says "food business activities in two or more States/UTs" (page 9). The 2022 FAQs say "premises located in two or more States" (page 5, Q31).
+- **Unclear:** Whether posting orders to other states counts as activity in those states.
+- **Now:** Unresolved, so the case is escalated with a question for the authority.
+- **Recommendation:** Keep it, and use it for demo case (e). The seller should use a marketplace or phone orders, not their own website, because item 1 already decides that case.
+
+## 3. Small caterers and grain mills
+
+Rules: `PATH-STATE-CATERER`, `PATH-STATE-GRAIN-MILLING`
+
+- **Sources:** The 13 March 2026 order puts every business up to Rs. 1.5 crore under Registration (page 1, paragraph 3). The eligibility sheet, revised later on 2 April 2026, gives caterers (page 7) and grain mills (page 2) a State Licence instead.
+- **Unclear:** Which one applies below Rs. 1.5 crore.
+- **Now:** State licence.
+- **Recommendation:** Keep it. The sheet is newer and more specific. The March 2026 amendment also leaves caterers out of "petty food business" (page 4), and the 2022 FAQs say mills are only covered by a state licence (page 2, Q13).
+
+## 4. Small dairy units
+
+Rule: `PATH-REGISTRATION-DAIRY`
+
+- **Sources:** The eligibility table gives dairy units up to Rs. 1.5 crore a Registration. A note in the same row says registration is for petty milkmen and milk vendors, and a licence for the rest "according to Eligibility criteria" (page 1).
+- **Unclear:** Whether a small paneer or ghee maker can use registration.
+- **Now:** Registration.
+- **Recommendation:** Keep it. The table and the order agree.
+
+## 5. Hygiene declaration for registration
+
+Rule: `DOC-REG-DECLARATION`
+
+- **Sources:** Regulation 2.1.1(2) asks for a self-attested hygiene declaration (compendium, page 3). FoSCoS's one-page document list for registration does not mention it.
+- **Unclear:** Whether it is a separate upload or part of the online form.
+- **Now:** Listed as required.
+- **Recommendation:** Keep it, because the regulation is still in force.
+
+## 6. Proof of premises
+
+Rule: `DOC-LIC-PREMISES-PROOF`
+
+- **Sources:** The 2021 order lists it as mandatory (pages 2 and 3). FSSAI's advisory of 12 April 2024 lists what is accepted:
+  sale deed, rent or lease agreement, government address proof for owned premises, land registration papers, property tax
+  receipt, insurance, fire safety certificate, utility bills, or another government document for the premises.
+- **Was unclear:** What counts as proof. The advisory answers this.
+- **Now:** Required for every licence, in the name of the business or its representative. A rent agreement needs six more
+  months of validity, and a utility bill must be no older than three months.
+
+## 7. Societies and trusts
+
+Rule: `DOC-LIC-SOCIETY-OR-TRUST`
+
+- **Sources:** The ownership proof list names proprietors, partnerships, companies and cooperatives only (2021 order, pages 2 and 3).
+- **Unclear:** What another society or trust should submit.
+- **Now:** Unresolved, with a question for the authority.
+- **Recommendation:** Keep it.
+
+## 8. Home kitchens that need a licence
+
+Rule: `COND-LIC-RESIDENTIAL-ACCESS`
+
+- **Sources:** Schedule 4 says a licensed manufacturing premises "should not have direct access to any residential area" (compendium, page 42, 1.3). This is not in the Part I requirements for registration.
+- **Unclear:** How strictly "should" applies to a home-based business that grows past the registration limit.
+- **Now:** Reported as a requirement that is not met.
+- **Recommendation:** Keep it, and use it for demo case (d).
+
+# Other gaps
+
+These are not tied to one rule.
+
+**Turnover is not defined.** No corpus document says whether it includes tax, delivery charges or non-food sales, or
+how a new business with no past sales should count it. The question to the user asks for the yearly total including online and bulk orders.
+
+**Shared kitchens.** The shared workspace advisory covers offices only, with no food storage. No corpus document says how a
+food maker in a shared kitchen should prove possession of the premises.
+
+**Left out on purpose.** Fees, annual returns and labelling are not in the rules. People working from home for a registered
+cooperative or self-help group may be exempt from their own registration (2022 FAQs, page 2, Q12). No rule covers this yet.

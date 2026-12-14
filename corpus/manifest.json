@@ -1,0 +1,166 @@
+{
+  "documents": [
+    {
+      "file": "order-2026-03-13-turnover-threshold.pdf",
+      "title": "Implementation of revised turnover threshold for food businesses under the Licensing and Registration Regulations, 2011",
+      "issuer": "FSSAI, Regulatory Compliance Division",
+      "sourceUrl": "https://www.fssai.gov.in/upload/advisories/2026/03/69b4054bb6cd6Order%20dated%2013thMarch2026_Revised%20Turnover%20threshold.pdf",
+      "downloadDate": "2026-12-14",
+      "version": "Order dated 2026-03-13, in effect from 2026-04-01",
+      "status": "CURRENT",
+      "notes": "Legal source for the turnover thresholds. Paragraph 4 says it supersedes all earlier orders and regulations on turnover thresholds or criteria. Pages 3 and 4 are the Hindi version.",
+      "pages": 4,
+      "sha256": "5b28f6e8306dcfbfa957e709b6c8f51f44be485ebe9cf600c6b040f8b8280d90"
+    },
+    {
+      "file": "faq-2026-03-27-licensing-amendment.pdf",
+      "title": "FAQs on Food Safety and Standards (Licensing and Registration of Food Businesses) Amendment Regulations, 2026",
+      "issuer": "FSSAI, Regulatory Compliance Division",
+      "sourceUrl": "https://fssai.gov.in/upload/advisories/2026/03/69c6a23234827order_27032026.pdf",
+      "downloadDate": "2026-12-14",
+      "version": "Dated 2026-03-27",
+      "status": "CURRENT",
+      "notes": "Explains the March 2026 amendment and the threshold order.",
+      "pages": 4,
+      "sha256": "fc54f79fc0f1baee36fbc39d11d8e376a84655441c25b88ba51f4d2633756f56"
+    },
+    {
+      "file": "gazette-2026-03-10-licensing-amendment.pdf",
+      "title": "Food Safety and Standards (Licensing and Registration of Food Businesses) Amendment Regulations, 2026",
+      "issuer": "FSSAI, Gazette of India",
+      "sourceUrl": "https://egazette.gov.in/WriteReadData/2026/270872.pdf",
+      "downloadDate": "2026-12-14",
+      "version": "Notified 2026-03-10",
+      "status": "CURRENT",
+      "notes": "Amends the 2011 regulations. Lets the Food Authority set turnover thresholds and eligibility criteria by order. Pages with the Hindi version come first.",
+      "pages": 5,
+      "sha256": "a691632d0011ed8f24cb6706c5aeb8ca89c6b6fadea47edf5cf2c4b42d52043b"
+    },
+    {
+      "file": "gazette-2026-06-23-licensing-second-amendment.pdf",
+      "title": "Food Safety and Standards (Licensing and Registration of Food Businesses) Second Amendment Regulations, 2026",
+      "issuer": "FSSAI, Gazette of India",
+      "sourceUrl": "https://egazette.gov.in/WriteReadData/2026/273797.pdf",
+      "downloadDate": "2026-12-14",
+      "version": "Notified 2026-06-23",
+      "status": "CURRENT",
+      "notes": "Amends Schedule 2 Annexure 3 condition 8 and Schedule 4 Part II paragraph 5.2.5.",
+      "pages": 3,
+      "sha256": "1caa68be56a52c5d6ec54d578075bbf311fd316f4053b20e3cf5f677ecdbd78d"
+    },
+    {
+      "file": "foscos-2026-04-02-kob-eligibility.pdf",
+      "title": "Kind of Business eligibility criteria and fees",
+      "issuer": "FSSAI, FoSCoS portal",
+      "sourceUrl": "https://foscos.fssai.gov.in/assets/docs/Revised_2ndApril2026KindofBusinessEligibility.pdf",
+      "downloadDate": "2026-12-14",
+      "version": "Revised 2026-04-02, footer says updated on 01.04.2026",
+      "status": "CURRENT",
+      "notes": "Table layout. Check the PDF page itself before citing which criterion belongs to which licence.",
+      "pages": 9,
+      "sha256": "d066f7e7284a600abe3438ad9a5ac3a2098e799433446e113b6f9288e4668c85"
+    },
+    {
+      "file": "order-2021-03-19-kob-documents.pdf",
+      "title": "Revised list of Kind of Business wise documents required to be submitted along with the application for FSSAI License",
+      "issuer": "FSSAI, Regulatory Compliance Division",
+      "sourceUrl": "https://foscos.fssai.gov.in/assets/docs/DocumentListMarch.pdf",
+      "downloadDate": "2026-12-14",
+      "version": "Order No. 15(31)2020/FoSCoS/RCD/FSSAI dated 2021-03-19",
+      "status": "CURRENT",
+      "notes": "Scanned, so the text comes from OCR. Only pages 1 to 4 are the 2021 order. Pages 5 to 8 are the 2012 list it replaced, and pages 9 to 11 are letters from 2019 and 2020. Still linked from the FoSCoS home page on the download date.",
+      "pages": 11,
+      "supersededPages": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "sha256": "0f5aebccb88f288bbb30f25a48563a49a23c2c9a1eb991e4602bbf1ef163f489"
+    },
+    {
+      "file": "foscos-registration-documents.pdf",
+      "title": "Documents required for Registration Certificate",
+      "issuer": "FSSAI, FoSCoS portal",
+      "sourceUrl": "https://foscos.fssai.gov.in/assets/docs/DocumentsrequiredforRegistrationCertificate.pdf",
+      "downloadDate": "2026-12-14",
+      "version": "Undated, file created 2020-01-07",
+      "status": "CURRENT",
+      "notes": "Still linked from the FoSCoS home page on the download date.",
+      "pages": 1,
+      "sha256": "a06d290eeceabd22249ab717a4443803b50adddef39058d24f07a77b5e85e789"
+    },
+    {
+      "file": "regulations-compendium-2021-08-04.pdf",
+      "title": "Compendium of Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations, 2011",
+      "issuer": "FSSAI",
+      "sourceUrl": "https://www.fssai.gov.in/upload/uploadfiles/files/Compendium_Licensing_Regulations_04_08_2021.pdf",
+      "downloadDate": "2026-12-14",
+      "version": "Version II (09.11.2017), uploaded 2021-08-04",
+      "status": "PARTLY_SUPERSEDED",
+      "notes": "Cite this for the regulations, conditions of licence and Schedule 4 hygiene requirements. Its thresholds, capacity criteria, validity and renewal rules were changed in 2026, so check both 2026 amendments and the threshold order first.",
+      "pages": 101,
+      "sha256": "041ef7e7d3a4b6d11c084182217e0d7d9d73488490b6ff1484a4a41a5d906fd8"
+    },
+    {
+      "file": "faq-2022-12-21-licensing.pdf",
+      "title": "Frequently Asked Questions on FSSAI License and Registration",
+      "issuer": "FSSAI, FoSCoS",
+      "sourceUrl": "https://fssai.gov.in/upload/uploadfiles/files/FAQs_Licensing_Registration_21_12_2022.pdf",
+      "downloadDate": "2026-12-14",
+      "version": "Last updated 2022-12-21",
+      "status": "PARTLY_SUPERSEDED",
+      "notes": "Useful on online selling, home-based work and premises in several states. Its turnover limits and renewal answers are out of date.",
+      "pages": 20,
+      "sha256": "6f4c44b2ad77ec9d8e11ae696b633fe5946c77e45f1be36b8355b6b809307220"
+    },
+    {
+      "file": "regulations-2011-licensing-original.pdf",
+      "title": "Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations, 2011",
+      "issuer": "FSSAI, Gazette of India (copy hosted by the Delhi Department of Food Safety)",
+      "sourceUrl": "https://foodsafety.delhi.gov.in/sites/default/files/generic_multiple_files/licensing_4_0.pdf",
+      "downloadDate": "2026-12-14",
+      "version": "As notified 2011-08-01, without any later amendment",
+      "status": "SUPERSEDED",
+      "notes": "Kept for history only. Cite the compendium instead, which merges the amendments up to 2017.",
+      "pages": 54,
+      "sha256": "d8d11c6b79f9f0453b43f86b833b0dd9240adeeea7e3a4b22114b47e2d116612"
+    },
+    {
+      "file": "order-2024-11-13-pan.pdf",
+      "title": "Mandatory PAN Compliance for FSSAI License/Registration",
+      "issuer": "FSSAI, Regulatory Compliance Division",
+      "sourceUrl": "https://www.fssai.gov.in/upload/advisories/2024/11/67346d14cfbd7FSSAI%20Order%20dated%2013-11-2024_Mandatory%20PAN%20Complinace.pdf",
+      "downloadDate": "2026-12-14",
+      "version": "Order dated 2024-11-13, in effect from 2024-10-22",
+      "status": "CURRENT",
+      "notes": "Scanned, so the text comes from OCR. Registration applicants without a PAN give a declaration instead.",
+      "pages": 1,
+      "sha256": "923ae0d07b3434010d26bb0da9b0178905f205f4c39465b49a4e68cd7a0f3763"
+    },
+    {
+      "file": "advisory-2024-04-12-proof-of-premises.pdf",
+      "title": "Clarification on the requirement of document for Proof of Premises for the purpose of making licensing application through FoSCoS",
+      "issuer": "FSSAI, Regulatory Compliance Division",
+      "sourceUrl": "https://www.fssai.gov.in/upload/advisories/2024/04/661cc2ed12d7aAdvisory1.pdf",
+      "downloadDate": "2026-12-14",
+      "version": "Advisory dated 2024-04-12",
+      "status": "CURRENT",
+      "notes": "Scanned, so the text comes from OCR. Lists the accepted premises proofs for the 2021 order and how recent they must be.",
+      "pages": 2,
+      "sha256": "1b9c46eefc8da36d6aa298715966c00a56eb5e104b5ecb18e4c51e6cc4a6bd4d"
+    },
+    {
+      "file": "advisory-2024-04-12-shared-workspaces.pdf",
+      "title": "Document for Proof of Premises for the purpose of making licensing application through FoSCoS in case of Shared Workspaces",
+      "issuer": "FSSAI, Regulatory Compliance Division",
+      "sourceUrl": "https://www.fssai.gov.in/upload/advisories/2024/04/661cc40f50674Advisory2.pdf",
+      "downloadDate": "2026-12-14",
+      "version": "Advisory dated 2024-04-12",
+      "status": "CURRENT",
+      "notes": "Scanned, so the text comes from OCR. Only covers office work for the listed kinds of business, with no food storage.",
+      "pages": 2,
+      "sha256": "b9fee9f76b6766587c244cf616b06c65f2f678fe35cab44e8712bec911772924"
+    }
+  ]
+}

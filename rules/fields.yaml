@@ -1,0 +1,256 @@
+# Every profile field used by rules.yaml.
+#
+# critical: read the value back to the user and get a confirmation (Hard rule 6).
+# question: en = English, hi = Hindi, hinglish = Hindi in Roman script.
+# There is no "when to ask" setting. A field needs asking only while some rule
+# is still unknown because of it. See "How rules are evaluated" in rules.yaml.
+
+fields:
+  # --- Facts that decide the pathway ---
+
+  - name: has_existing_fssai_licence
+    type: boolean
+    critical: true
+    question:
+      en: Do you already have an FSSAI registration or licence for this business?
+      hi: क्या इस बिज़नेस के लिए आपके पास पहले से FSSAI रजिस्ट्रेशन या लाइसेंस है?
+      hinglish: Kya is business ke liye aapke paas pehle se FSSAI registration ya licence hai?
+    whyItMatters: This assistant only covers new applications. Changes to an existing licence follow another process.
+
+  - name: activities
+    type: list
+    critical: true
+    values:
+      # Manufacturing
+      general_manufacturing: Making food such as snacks, sweets, pickles, bakery items, spices or beverages
+      repacking: Buying food in bulk and repacking it into smaller packs
+      relabelling: Getting food made by another manufacturer and selling it under your own label
+      grain_milling: Milling grains, cereals or pulses, such as a flour mill
+      dairy: Processing milk or making milk products
+      vegetable_oil: Making or refining vegetable oil
+      meat_processing: Processing meat or poultry
+      fish_processing: Processing fish
+      slaughtering: Slaughtering animals or poultry
+      export_manufacturing: Making food only for export that does not follow FSSAI product standards, or as a 100% export oriented unit
+      # Trade
+      retail: Selling food bought from others directly to customers
+      wholesale: Selling food in bulk to shops or resellers
+      distribution: Distributing food from manufacturers to sellers
+      storage: Running a food warehouse or cold storage
+      transport: Transporting food in vehicles
+      direct_selling: Selling for a direct selling company
+      import: Importing food into India
+      merchant_export: Exporting food made by others
+      # Food service
+      restaurant: Restaurant, cafe or cloud kitchen
+      catering: Preparing and serving food at events or institutions
+      canteen: Canteen or club
+      food_vending: Dhaba, food stall, food truck, home canteen or dabba service
+      snack_shop: Small tea or snack shop
+      hawker: Selling food while moving from place to place
+      # Not covered by this assistant
+      hotel: Hotel with rooms
+      mid_day_meal: Mid-day meal scheme kitchen or canteen
+      anganwadi: Anganwadi centre
+      other: Anything else
+    question:
+      en: What exactly do you do with the food? For example, do you make it, repack it, sell it, or cook and serve it?
+      hi: आप खाने के सामान के साथ क्या काम करते हैं? जैसे खुद बनाते हैं, रीपैक करते हैं, सिर्फ़ बेचते हैं, या पकाकर परोसते हैं?
+      hinglish: Aap khane ke saamaan ke saath exactly kya kaam karte hain? Jaise khud banate hain, repack karte hain, sirf bechte hain, ya pakakar serve karte hain?
+    whyItMatters: Some activities need a particular licence at any turnover, and the document list depends on the activity. A business can have more than one.
+
+  - name: annual_turnover
+    type: number
+    unit: INR per year
+    critical: true
+    question:
+      en: What is the total yearly turnover of your food business, including online and bulk orders?
+      hi: आपके फ़ूड बिज़नेस का साल भर का कुल टर्नओवर कितना है, ऑनलाइन और बल्क ऑर्डर मिलाकर?
+      hinglish: Aapke food business ka saal bhar ka total turnover kitna hai, online aur bulk orders milakar?
+    whyItMatters: Turnover decides between registration, state licence and central licence for most businesses.
+
+  - name: special_products
+    type: list
+    critical: true
+    values:
+      none: None of these
+      proprietary_food: Proprietary food
+      health_supplement: Health supplement, nutraceutical or food for special dietary or medical use
+      non_specified_food: Novel food, or food or an ingredient with no FSSAI standard
+      ayurveda_aahara: Ayurveda Aahara
+      irradiated_food: Food treated with radiation
+      packaged_drinking_water: Packaged drinking water, mineral water or carbonated water
+    question:
+      en: Do you make any of these - health supplements, Ayurveda Aahara, proprietary or novel food, irradiated food, or packaged drinking water?
+      hi: क्या आप इनमें से कुछ बनाते हैं - हेल्थ सप्लीमेंट, आयुर्वेद आहार, प्रोप्राइटरी या नया (नॉवेल) फ़ूड, रेडिएशन वाला फ़ूड, या पैकेज्ड पीने का पानी?
+      hinglish: Kya aap inmein se kuch banate hain - health supplement, Ayurveda Aahara, proprietary ya novel food, radiation wala food, ya packaged drinking water?
+    whyItMatters: Most of these need a central licence at any turnover, and some need extra documents.
+
+  - name: sells_on_own_platform
+    type: boolean
+    critical: true
+    question:
+      en: Do customers order and pay on your own website or app? Selling on someone else's marketplace does not count.
+      hi: क्या ग्राहक आपकी अपनी वेबसाइट या ऐप पर ऑर्डर और पेमेंट करते हैं? किसी और के मार्केटप्लेस पर बेचना इसमें नहीं आता।
+      hinglish: Kya customers aapki apni website ya app par order aur payment karte hain? Kisi aur ke marketplace par bechna ismein nahi aata.
+    whyItMatters: Selling through your own online platform is treated as e-commerce, which has its own licence category.
+
+  - name: premises_in_multiple_states
+    type: boolean
+    critical: true
+    question:
+      en: Do you have a kitchen, shop, warehouse or other food premises in more than one state?
+      hi: क्या आपका किचन, दुकान, गोदाम या खाने से जुड़ी कोई और जगह एक से ज़्यादा राज्यों में है?
+      hinglish: Kya aapka kitchen, dukaan, godown ya food se judi koi aur jagah ek se zyada states mein hai?
+    whyItMatters: Premises in two or more states need a central licence for the head office as well as one for each unit.
+
+  - name: supplies_other_states
+    type: boolean
+    critical: true
+    question:
+      en: Do you send food to customers or shops in other states?
+      hi: क्या आप दूसरे राज्यों के ग्राहकों या दुकानों को खाने का सामान भेजते हैं?
+      hinglish: Kya aap doosre states ke customers ya dukaanon ko khane ka saamaan bhejte hain?
+    whyItMatters: The official material does not clearly say whether this counts as doing business in more than one state.
+
+  - name: premises_location
+    type: enum
+    critical: true
+    values:
+      ordinary: Home, shop, kitchen, factory or any other ordinary place
+      railway_station: Railway station
+      airport_or_seaport: Airport or seaport
+      central_government: Premises of a central government agency
+    question:
+      en: Is your business inside a railway station, an airport, a seaport or a central government premises?
+      hi: क्या आपका बिज़नेस रेलवे स्टेशन, एयरपोर्ट, बंदरगाह या केंद्र सरकार के किसी परिसर के अंदर है?
+      hinglish: Kya aapka business railway station, airport, seaport ya central government ke kisi premises ke andar hai?
+    whyItMatters: These places have their own authorities and licence categories.
+
+  - name: registered_street_vendor
+    type: boolean
+    critical: true
+    question:
+      en: Are you registered as a street vendor under the Street Vendors Act, 2014?
+      hi: क्या आप स्ट्रीट वेंडर्स एक्ट, 2014 के तहत रजिस्टर्ड स्ट्रीट वेंडर हैं?
+      hinglish: Kya aap Street Vendors Act, 2014 ke under registered street vendor hain?
+    whyItMatters: Vendors registered under this Act are treated as already registered with FSSAI.
+
+  # --- Facts that decide the documents ---
+
+  - name: legal_form
+    type: enum
+    critical: false
+    values:
+      proprietorship: One owner
+      partnership: Partnership firm
+      company: Company
+      cooperative: Cooperative society
+      society_or_trust: Other society or trust
+    question:
+      en: Who owns the business - one person, a partnership, a company, a cooperative, or another society or trust?
+      hi: बिज़नेस किसका है - एक व्यक्ति का, पार्टनरशिप का, कंपनी का, कोऑपरेटिव का, या किसी और सोसाइटी या ट्रस्ट का?
+      hinglish: Business kiska hai - ek vyakti ka, partnership ka, company ka, cooperative ka, ya kisi aur society ya trust ka?
+    whyItMatters: The ownership proof needed for a licence depends on this.
+
+  - name: premises_address_matches_id
+    type: boolean
+    critical: false
+    question:
+      en: Is your business address the same as the address on your photo ID?
+      hi: क्या आपके बिज़नेस का पता वही है जो आपकी फ़ोटो आईडी पर है?
+      hinglish: Kya aapke business ka address wahi hai jo aapki photo ID par hai?
+    whyItMatters: If the addresses differ, registration needs a separate proof of the business address.
+
+  - name: has_pan
+    type: boolean
+    critical: false
+    question:
+      en: Do you have a PAN for the business? Just yes or no, please do not share the number.
+      hi: क्या बिज़नेस के लिए आपके पास पैन है? बस हाँ या नहीं बताइए, नंबर मत बताइए।
+      hinglish: Kya business ke liye aapke paas PAN hai? Bas haan ya nahi batayein, number mat batayein.
+    whyItMatters: PAN is needed for every new application. Only registration allows a declaration instead.
+
+  - name: uses_water_as_ingredient
+    type: boolean
+    critical: false
+    question:
+      en: Do you use water as an ingredient in your food?
+      hi: क्या आप खाना बनाने में पानी को सामग्री की तरह इस्तेमाल करते हैं?
+      hinglish: Kya aap khana banane mein paani ko ingredient ki tarah use karte hain?
+    whyItMatters: A water test report is needed for a licence only if water is an ingredient.
+
+  - name: water_source
+    type: enum
+    critical: false
+    values:
+      municipal: Municipal supply
+      private_supply: Supplied by a mall, market or other private provider
+      groundwater: Own borewell or other groundwater
+    question:
+      en: Where does your water come from - municipal supply, a private supplier, or your own borewell?
+      hi: आपका पानी कहाँ से आता है - नगर निगम की सप्लाई, प्राइवेट सप्लायर, या अपना बोरवेल?
+      hinglish: Aapka paani kahan se aata hai - municipal supply, private supplier, ya apna borewell?
+    whyItMatters: Municipal users can give water bills instead of a test report. Groundwater users may need a separate NOC.
+
+  # --- Hygiene and operating conditions (yes or no) ---
+
+  - name: has_potable_water
+    type: boolean
+    critical: false
+    question:
+      en: Is clean drinking-quality water always available for cooking and washing?
+      hi: क्या खाना बनाने और धोने के लिए पीने लायक साफ़ पानी हमेशा मिलता है?
+      hinglish: Kya khana banane aur dhone ke liye peene layak saaf paani hamesha milta hai?
+    whyItMatters: Clean water is a basic hygiene requirement at every level.
+
+  - name: has_insect_screens
+    type: boolean
+    critical: false
+    question:
+      en: Do the windows and doors of your food area have nets or screens to keep insects out?
+      hi: क्या खाने वाली जगह की खिड़कियों और दरवाज़ों पर कीड़े रोकने की जाली लगी है?
+      hinglish: Kya food area ki khidkiyon aur darwaazon par keede rokne ki jaali lagi hai?
+    whyItMatters: Screens are part of the official hygiene requirements.
+
+  - name: has_waste_disposal
+    type: boolean
+    critical: false
+    question:
+      en: Do you have proper drainage and a covered bin for waste?
+      hi: क्या आपके यहाँ सही ड्रेनेज और ढक्कन वाला कूड़ेदान है?
+      hinglish: Kya aapke yahan sahi drainage aur dhakkan wala dustbin hai?
+    whyItMatters: Drainage and waste disposal are part of the official hygiene requirements.
+
+  - name: separated_from_toilet_and_drain
+    type: boolean
+    critical: false
+    question:
+      en: Is your food area properly separated from toilets, drains and garbage storage?
+      hi: क्या खाने वाली जगह टॉयलेट, नाली और कूड़ा रखने की जगह से ठीक से अलग है?
+      hinglish: Kya food area toilet, naali aur kooda rakhne ki jagah se theek se alag hai?
+    whyItMatters: This is a condition of holding a licence.
+
+  - name: opens_into_residential_area
+    type: boolean
+    critical: false
+    question:
+      en: Does your production area open directly into a home or residential area?
+      hi: क्या आपकी बनाने वाली जगह सीधे घर या रिहायशी इलाके में खुलती है?
+      hinglish: Kya aapki production wali jagah seedhe ghar ya residential area mein khulti hai?
+    whyItMatters: The hygiene requirements for licensed manufacturers say it should not.
+
+  - name: has_technical_person
+    type: boolean
+    critical: false
+    question:
+      en: Is production supervised by someone with a relevant science, food technology or catering qualification?
+      hi: क्या प्रोडक्शन की देखरेख साइंस, फ़ूड टेक्नोलॉजी या केटरिंग की डिग्री या डिप्लोमा वाला कोई व्यक्ति करता है?
+      hinglish: Kya production ki dekhrekh science, food technology ya catering ki degree ya diploma wala koi vyakti karta hai?
+    whyItMatters: A licensed manufacturer must employ at least one qualified technical person.
+
+derivedFields:
+  - name: pathway
+    type: enum
+    values: [REGISTRATION, STATE_LICENCE, CENTRAL_LICENCE]
+    description: Set by the pathway rules. Document and condition rules can use it. Never ask the user for it.

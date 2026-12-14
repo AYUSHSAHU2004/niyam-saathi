@@ -1,0 +1,23 @@
+{
+  "file": "advisory-2024-04-12-proof-of-premises.pdf",
+  "sha256": "1b9c46eefc8da36d6aa298715966c00a56eb5e104b5ecb18e4c51e6cc4a6bd4d",
+  "pages": [
+    {
+      "page": 1,
+      "method": "ocr",
+      "needsReview": true,
+      "lowConfidenceLines": [
+        "ii",
+        "II."
+      ],
+      "text": "File No:RCD-01002/1/2021-Regulatory-FSSAI-Part(6)\nFood Safety and Standards Authority of India\n(A Statutory Authority established under theFood Safety and Standards Act,2006)\n(Regulatory Compliance Division)\nFDA Bhawan,KotlaRoad,NewDelhi -110002\nDated:12thApril,2024\nAdvisory\nSubject: Clarification on the requirement of document for Proof of Premises for the\npurpose of making licensing application through FoSCoS-reg.\nReference is drawn to Annexure-2 of the Food Safety and Standards (Licensing and\nRegistration of Food Businesses)\nRegulation,2011and FSSAIordernumber\n15(31)2020/FoSCoS/RCD/FSSAIdated19.03.2021,whichoutlinethemandatorydocuments\nto be enclosed for new license applications to the State/Central Licensing Authority.These\ndocuments include the \"Sale deed or Rent agreement or Electricity bill,etc.\"as proof of\npossession ofpremises.Various instances have been come to the notice ofFSSAI seeking\nclarity regarding the list of documents whichcanbeconsideredfor proof of premisesfor license\napplications.Accordingly,it is clarified that the following list maybe referred for enclosing\nthe documentforproofofpremises:\ni.\nSaledeed/Rentor lease agreement(itshould havevalidity of atleast sixmonths on\nthe date of the license application)\nii.\nProof ofaddress issued by Government Authority (such asVoter ID,AADHAARetc.)\nin case of self-ownedpremises.\nii\nDocuments relating to Premise Registration by Land Authority.\niv.\nProperty TaxReceipt[of within oneyear]or valid Insurance of the premise or\nvalid Fire Safety Certificate.\nV.\nUtility Bills from Government Authorised/licensed utility service provider (e.g.\nElectricityor Water Bills,Broadband Bills,Gas connection,etc.)[Bills shouldnotbe\nolder than3monthson thedate of license application].\nvi.\nAny other document issued by Government/ Govt.nominated agency for that\npremise.\nNote:\nI.\nDesignated Officers,while scrutinisingthe applicationforlicense,may consider any\nother document than listed above,which establishes thepossession ofpremises by the\nFBO.\nII.\nThepurpose of the aforementioned documents istovalidate /ascertain /identify that\nthe Food Business Operator (FBO) applying for a license possesses the premises.\nII.\nItisimportant tonote that theFSSAI License applicationshouldnotbeused to confirm\nownershipofthepropertybytheFBO.\nIV.\nEnclosed documents shall reflect the name of theFood Business Operator or its\nAuthorisedrepresentative.\nV.\nOnce thelicenseisgranted,FBO shall upload updatedAgreements/NOC throughNon-\nForm Cmodifications[without anyfee],whenever thereis changeintheinformation\nbasedonwhichlicensewasgranted.\nPage1of2"
+    },
+    {
+      "page": 2,
+      "method": "ocr",
+      "needsReview": true,
+      "lowConfidenceLines": [],
+      "text": "3.\nIt is to be noted that FBO holds the responsibility for acquiring Permissions/No\nObjection Certificates (NOCs) from other government bodies whenever necessary. This\nresponsibility shall be acknowledged through a self-declaration while applying for a\nlicense/registration.\n4.\nThis issueswith the approval of the CEO,FSSAI.\n(Inoshi Sharma)\nExecutive Director(CS)\nEmail:ed-office@fssai.gov.in\nTo:\n1.Commissioners of Food Safety of all States/UTs and Directors of all Regional Offices,\nFSSAI\n2.All FoodBusiness OperatorsAssociations,Food SafetyMitra,and other stakeholders.\n3.CTO,FSSAI,with a request foruploading on theFSSAIwebsite\nCopy for information to:\n1.All Divisional Heads ofFSSAI\n2.PPS to Chairperson,FSSAI\n3.PS toCEO,FSSAI"
+    }
+  ]
+}

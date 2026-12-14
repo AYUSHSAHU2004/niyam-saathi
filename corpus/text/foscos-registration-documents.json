@@ -1,0 +1,12 @@
+{
+  "file": "foscos-registration-documents.pdf",
+  "sha256": "a06d290eeceabd22249ab717a4443803b50adddef39058d24f07a77b5e85e789",
+  "pages": [
+    {
+      "page": 1,
+      "method": "text",
+      "needsReview": false,
+      "text": "Documents required for Registration Certificate\n1. Photo\n2. Government issued Photo ID such as AADHAAR, PAN, Voter ID etc.\n3. Proof of Address of Businesses activity (if address is other than as mentioned in Photo ID \nCard)"
+    }
+  ]
+}
