@@ -8,7 +8,7 @@ info:
     Pathways and requirement statuses come only from the rules engine (Hard rule 2). Nothing is ever submitted to an
     authority, and every mock output is marked "MOCK — NOT SUBMITTED" (Hard rule 4).
 
-    `x-phase` is the phase that builds an endpoint. Endpoints up to Phase 7 exist. Later phases may refine their
+    `x-phase` is the phase that builds an endpoint. Endpoints up to Phase 8 exist. Later phases may refine their
     endpoints, and must change this file first.
 servers:
   - url: http://localhost:8080
@@ -136,6 +136,43 @@ paths:
         "400": {$ref: "#/components/responses/BadRequest"}
         "404": {$ref: "#/components/responses/NotFound"}
 
+  /sessions/{sessionId}/facts/{field}/unclear:
+    parameters:
+      - {$ref: "#/components/parameters/SessionId"}
+      - name: field
+        in: path
+        required: true
+        description: A name from rules/fields.yaml
+        schema: {type: string}
+    post:
+      operationId: recordUnclearFact
+      summary: Record something the user said that could mean more than one value
+      description: |
+        The field counts as unknown until the user picks a value, and an ambiguous issue asks them to choose.
+        The next value given for the field settles it. Phase 11 calls this when extraction finds several readings.
+      x-phase: 8
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [said, options]
+              properties:
+                said: {type: string, description: "The user's words. ID numbers are masked."}
+                options:
+                  type: array
+                  description: The values it could mean. Each one must fit the field. Can be empty.
+                  items: {}
+      responses:
+        "200":
+          description: Updated session
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Session"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "404": {$ref: "#/components/responses/NotFound"}
+
   /sessions/{sessionId}/next-question:
     parameters:
       - {$ref: "#/components/parameters/SessionId"}
@@ -175,10 +212,13 @@ paths:
     get:
       operationId: listIssues
       summary: Missing, conflicting, ambiguous and unmet points
+      description: |
+        Only facts that a rule still needs are reported as missing, conflicting or near a threshold. An unclear statement
+        is reported until it is settled.
       x-phase: 8
       responses:
         "200":
-          description: Open issues
+          description: Open issues, oldest first
           content:
             application/json:
               schema:
@@ -504,13 +544,17 @@ components:
 
     Issue:
       type: object
-      required: [type, fields, questionToAsk, timesAsked]
+      required: [type, check, fields, questionToAsk, timesAsked]
       properties:
         type: {type: string, enum: [missing, conflict, ambiguous, not_met]}
+        check:
+          type: string
+          enum: [missing, conflict, unclear, near_threshold, not_met]
+          description: The check that found it. unclear and near_threshold are both ambiguous.
         fields:
           type: array
           items: {type: string}
-        questionToAsk: {type: ["string", "null"]}
+        questionToAsk: {type: ["string", "null"], description: "In the session's language. Null for not_met."}
         timesAsked: {type: integer, minimum: 0}
 
     Escalation:

@@ -17,3 +17,8 @@ ai-service:
 
 rules:
   folder: ${RULES_FOLDER:../rules}
+
+checks:
+  # An unconfirmed number this close to a limit in rules.yaml, as a share of the limit, is checked once more when it is
+  # read back. This is our own setting, not from the official material.
+  near-threshold-margin: 0.10

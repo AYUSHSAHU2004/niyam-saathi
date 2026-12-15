@@ -34,6 +34,9 @@ class SessionApiTest {
     JdbcClient database;
 
     @Autowired
+    SessionService service;
+
+    @Autowired
     @Qualifier("requestMappingHandlerMapping")
     RequestMappingHandlerMapping endpoints;
 
@@ -145,6 +148,18 @@ class SessionApiTest {
         throw new AssertionError(ruleId + " is not in the determination");
     }
 
+    private List<JsonNode> openIssues() {
+        var issues = new java.util.ArrayList<JsonNode>();
+        http.getForObject(session + "/issues", JsonNode.class).forEach(issues::add);
+        return issues;
+    }
+
+    private JsonNode openIssue(String check) {
+        var found = openIssues().stream().filter(issue -> issue.get("check").textValue().equals(check)).toList();
+        assertThat(found).as(check).hasSize(1);
+        return found.getFirst();
+    }
+
     private int determinationsSaved() {
         return database.sql("SELECT count(*) FROM determination WHERE session_id = ?")
                 .param(UUID.fromString(session.substring("/sessions/".length()))).query(Integer.class).single();
@@ -195,6 +210,91 @@ class SessionApiTest {
         assertThat(http.getForObject(session, JsonNode.class).get("state").textValue()).isEqualTo("ESCALATE");
     }
 
+    /** Demo case (c), through the API. */
+    @Test
+    void unclearActivityIsAnIssueUntilTheUserPicksOne() {
+        answerEveryQuestion(golden("01").get("facts"));
+        var unclear = http.postForEntity(session + "/facts/activities/unclear",
+                Map.of("said", "Main aate ka kaam karta hoon", "options", List.of("grain_milling", "retail")), JsonNode.class);
+        assertThat(unclear.getStatusCode().value()).isEqualTo(200);
+
+        JsonNode issue = openIssue("unclear");
+        assertThat(issue.get("type").textValue()).isEqualTo("ambiguous");
+        assertThat(issue.get("questionToAsk").textValue()).startsWith("Aapne kaha: \"Main aate ka kaam karta hoon\".");
+        assertThat(nextQuestion().get("questionToAsk")).isNull();
+        assertThat(nextQuestion().get("text").textValue()).isEqualTo(issue.get("questionToAsk").textValue());
+        assertThat(http.getForObject(session + "/determination", JsonNode.class).get("pathway").isNull()).isTrue();
+
+        setFact("activities", List.of("grain_milling"), true);
+        assertThat(openIssues()).noneMatch(open -> open.get("check").textValue().equals("unclear"));
+        assertThat(http.getForObject(session + "/determination", JsonNode.class).get("pathway").textValue()).isEqualTo("STATE_LICENCE");
+    }
+
+    @Test
+    void unclearStatementNeedsOptionsThatFitTheField() {
+        var wrong = http.postForEntity(session + "/facts/activities/unclear",
+                Map.of("said", "kuch kaam", "options", List.of("astrology")), JsonNode.class);
+
+        assertThat(wrong.getStatusCode().value()).isEqualTo(400);
+        assertThat(openIssues()).isEmpty();
+    }
+
+    /** Spoken and document values disagree, then the user settles it. */
+    @Test
+    void conflictIsAnIssueUntilTheUserConfirmsOneValue() {
+        answerEveryQuestion(golden("01").get("facts"));
+        upload(Map.of("annual_turnover", 17_000_000));
+
+        JsonNode issue = openIssue("conflict");
+        assertThat(issue.get("fields").get(0).textValue()).isEqualTo("annual_turnover");
+        assertThat(issue.get("questionToAsk").textValue()).contains("Rs. 8,00,000", "Rs. 1,70,00,000");
+        assertThat(issue.get("timesAsked").intValue()).isZero();
+
+        setFact("annual_turnover", 17_000_000, true);
+        assertThat(openIssues()).noneMatch(open -> open.get("check").textValue().equals("conflict"));
+    }
+
+    @Test
+    void turnoverNearALimitIsReadBackWithAWarning() {
+        upload(Map.of("annual_turnover", 14_500_000));
+        for (String field : List.of("activities", "has_existing_fssai_licence", "premises_location")) {
+            setFact(field, golden("01").get("facts").get(field), true);
+        }
+
+        assertThat(openIssue("near_threshold").get("type").textValue()).isEqualTo("ambiguous");
+        assertThat(nextQuestion().get("kind").textValue()).isEqualTo("confirm");
+        assertThat(nextQuestion().get("text").textValue()).contains("Rs. 1,50,00,000 ki seema ke kaafi paas hai");
+
+        setFact("annual_turnover", 14_500_000, true);
+        assertThat(openIssues()).noneMatch(open -> open.get("check").textValue().equals("near_threshold"));
+    }
+
+    /** Phase 13 reads the addresses from documents. Made-up addresses only. */
+    @Test
+    void addressesOnDocumentsBecomeAFactOrAQuestion() {
+        UUID id = UUID.fromString(session.substring("/sessions/".length()));
+        answerEveryQuestion(golden("01").get("facts")); // the user said the addresses match
+
+        service.compareAddresses(id, "12 Gandhi Road, Kota 324001", "12 Gandhi Road, Kota 324009");
+        assertThat(openIssue("conflict").get("fields").get(0).textValue()).isEqualTo("premises_address_matches_id");
+
+        setFact("premises_address_matches_id", false, true);
+        service.compareAddresses(id, "12 Gandhi Road, Kota", "12 Gandhi Road, Near Bus Stand, Kota");
+        JsonNode unsure = openIssue("unclear");
+        assertThat(unsure.get("questionToAsk").textValue()).startsWith("Documents se yeh saaf nahi hua: photo ID par pata hai");
+    }
+
+    @Test
+    void notMetConditionIsListedWithoutAQuestion() {
+        var facts = (com.fasterxml.jackson.databind.node.ObjectNode) golden("01").get("facts").deepCopy();
+        facts.put("has_potable_water", false);
+        answerEveryQuestion(facts);
+
+        JsonNode issue = openIssue("not_met");
+        assertThat(issue.get("fields").get(0).textValue()).isEqualTo("has_potable_water");
+        assertThat(issue.get("questionToAsk").isNull()).isTrue();
+    }
+
     @Test
     void explainsWrongRequests() {
         assertThat(http.getForEntity("/sessions/" + UUID.randomUUID(), JsonNode.class).getStatusCode().value()).isEqualTo(404);
@@ -221,7 +321,7 @@ class SessionApiTest {
                         entry.getKey().getPatternValues().iterator().next()))
                 .toList();
 
-        assertThat(built).hasSize(7).allMatch(documented::contains);
+        assertThat(built).hasSize(9).allMatch(documented::contains);
     }
 
     /** Such as "get /sessions/{}". The contract and the code may name a path parameter differently. */

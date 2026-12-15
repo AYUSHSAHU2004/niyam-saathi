@@ -29,11 +29,13 @@ class SessionRepository {
     private final JdbcClient database;
     private final ObjectMapper json;
     private final RuleBook ruleBook;
+    private final IssueRepository issues;
 
-    SessionRepository(JdbcClient database, ObjectMapper json, RuleBook ruleBook) {
+    SessionRepository(JdbcClient database, ObjectMapper json, RuleBook ruleBook, IssueRepository issues) {
         this.database = database;
         this.json = json;
         this.ruleBook = ruleBook;
+        this.issues = issues;
     }
 
     UUID create(Language language) {
@@ -65,7 +67,7 @@ class SessionRepository {
                     String name = row.getString("name");
                     known.put(name, readField(name, row));
                 });
-        return Profile.of(ruleBook, known);
+        return Profile.of(ruleBook, known, issues.unclear(id));
     }
 
     private ProfileField readField(String name, ResultSet row) throws SQLException {

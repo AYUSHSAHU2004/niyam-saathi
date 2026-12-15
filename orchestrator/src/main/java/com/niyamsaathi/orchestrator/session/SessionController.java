@@ -1,5 +1,6 @@
 package com.niyamsaathi.orchestrator.session;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -48,6 +49,13 @@ public class SessionController {
     record Fact(@JsonProperty(required = true) JsonNode value, @JsonProperty(required = true) boolean confirmed, String reason) {
     }
 
+    record UnclearFact(String said, List<JsonNode> options) {
+        UnclearFact {
+            Objects.requireNonNull(said);
+            Objects.requireNonNull(options);
+        }
+    }
+
     record SessionView(UUID id, Session.State state, Language language, String createdAt, Map<String, ProfileField> profile) {
 
         static SessionView of(Session session) {
@@ -81,6 +89,16 @@ public class SessionController {
     ResponseEntity<DeterminationRepository.Saved> determination(@PathVariable UUID id) {
         return sessions.determination(id).map(ResponseEntity::ok)
                 .orElseThrow(() -> new NoResultYetException("There is no result yet. Give at least one fact first."));
+    }
+
+    @PostMapping("/{id}/facts/{field}/unclear")
+    SessionView recordUnclear(@PathVariable UUID id, @PathVariable String field, @RequestBody UnclearFact request) {
+        return SessionView.of(sessions.recordUnclear(id, field, request.said(), request.options()));
+    }
+
+    @GetMapping("/{id}/issues")
+    List<IssueRepository.Stored> issues(@PathVariable UUID id) {
+        return sessions.issues(id);
     }
 
     @GetMapping("/{id}/next-question")

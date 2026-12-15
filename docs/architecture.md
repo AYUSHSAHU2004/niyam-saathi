@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Phase 7. Sessions, profile tracking, the next question and the rules engine work with typed input. The phases in `CLAUDE.md` build the rest.
+Status: Phase 8. Sessions, profile tracking, the next question, the rules engine and the issue checks work with typed input. The phases in `CLAUDE.md` build the rest.
 
 ## Components
 
@@ -120,7 +120,24 @@ with a plain diff from the last saved one, such as "Pathway changed from Registr
 changed from Rs. 1,20,00,000 to Rs. 1,80,00,000." Nothing is saved while the only change is a critical value waiting to be read
 back, because it does not count until then. The question picker reads the open facts from the same result, so the two never disagree.
 
-**The next question** is the open fact that most undecided rules depend on. Only rules that can still change the result
+## Issues
+
+After every change, the open issues are worked out again from the profile and the latest result. Each one has its question,
+in the session's language, and keeps its row (and so its count of asks) while it stays open.
+
+| Check | Issue type | Found when |
+|---|---|---|
+| `missing` | missing | A rule of the current step needs a fact that nobody has given |
+| `conflict` | conflict | Sources disagree about a fact that a rule needs, such as what the user said and what a document shows |
+| `unclear` | ambiguous | Words could mean more than one value, such as an unclear business category. The field counts as unknown until the user picks one. |
+| `near_threshold` | ambiguous | An unconfirmed number is within 10% of a limit in `rules.yaml`. The read-back asks to check it once more. |
+| `not_met` | not_met | An applicable condition is not met |
+
+The 10% is our own setting (`checks.near-threshold-margin`), not from the official material. The project owner accepted it on 2026-12-15. Addresses on documents are compared
+in `issues/Addresses.java`: a clear answer becomes the documents' value for `premises_address_matches_id`, and an unclear one is
+asked about. Phase 13 passes it the addresses.
+
+**The next question** is the open fact that most undecided rules depend on. If an issue is open about it, the issue gives the words. Only rules that can still change the result
 count, and a tie follows the order of `fields.yaml`. The steps follow `rules.yaml`: first whether the case belongs to this journey, then
 the pathway, then the documents and conditions. If the fact already has an unconfirmed value, the question reads it back.
 

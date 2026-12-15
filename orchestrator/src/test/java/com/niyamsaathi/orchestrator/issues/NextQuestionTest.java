@@ -1,4 +1,4 @@
-package com.niyamsaathi.orchestrator.question;
+package com.niyamsaathi.orchestrator.issues;
 
 import static com.niyamsaathi.orchestrator.TestData.RULES;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -6,25 +6,32 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import java.util.Map;
 
+import com.niyamsaathi.orchestrator.determination.Engine;
 import com.niyamsaathi.orchestrator.profile.Claim;
 import com.niyamsaathi.orchestrator.profile.FactSource;
 import com.niyamsaathi.orchestrator.profile.Profile;
 import com.niyamsaathi.orchestrator.profile.ProfileField;
+import com.niyamsaathi.orchestrator.question.Language;
+import com.niyamsaathi.orchestrator.question.Question;
+import com.niyamsaathi.orchestrator.question.ReadBack;
 import com.niyamsaathi.orchestrator.rules.Field;
 import org.junit.jupiter.api.Test;
 
-class QuestionTest {
+class NextQuestionTest {
 
     private static final Profile EMPTY = Profile.of(RULES, Map.of());
-    private static final Profile SHOP = EMPTY.with("activities", confirmed(List.of("retail")))
+    /** A shop that belongs to this journey, so the next questions are about the pathway. */
+    static final Profile SHOP = EMPTY.with("activities", confirmed(List.of("retail")))
             .with("has_existing_fssai_licence", confirmed(false)).with("premises_location", confirmed("ordinary"));
 
-    private static ProfileField confirmed(Object value) {
+    static ProfileField confirmed(Object value) {
         return ProfileField.MISSING.accept(Claim.of(value, FactSource.USER_CONFIRMED));
     }
 
-    private static Question next(Profile profile, Language language) {
-        return Question.next(RULES, profile, language).orElseThrow();
+    static Question next(Profile profile, Language language) {
+        var determination = Engine.determine(RULES, profile.usableFacts(RULES));
+        var issues = Issues.current(RULES, profile, determination, language, 0.10);
+        return NextQuestion.of(RULES, profile, determination, issues, language).orElseThrow();
     }
 
     @Test
@@ -37,14 +44,14 @@ class QuestionTest {
 
     @Test
     void readsAnUnconfirmedCriticalFactBack() {
-        var profile = SHOP.with("annual_turnover", ProfileField.MISSING.accept(Claim.of(18_000_000L, FactSource.ORGANIZER)));
+        var profile = SHOP.with("annual_turnover", ProfileField.MISSING.accept(Claim.of(30_000_000L, FactSource.ORGANIZER)));
 
         var question = next(profile, Language.HINGLISH);
 
         assertThat(question.kind()).isEqualTo("confirm");
-        assertThat(question.value()).isEqualTo(18_000_000L);
+        assertThat(question.value()).isEqualTo(30_000_000L);
         assertThat(question.text()).startsWith(RULES.field("annual_turnover").question().get("hinglish"))
-                .endsWith("Hamare paas yeh jaankari hai: Rs. 1,80,00,000. Kya yeh sahi hai?");
+                .endsWith("Hamare paas yeh jaankari hai: Rs. 3,00,00,000. Kya yeh sahi hai?");
     }
 
     /** English words would be read out in the middle of a Hindi sentence. */
@@ -58,17 +65,6 @@ class QuestionTest {
                         + activities.values().get("retail").get("hinglish") + ". Kya yeh sahi hai?");
         assertThat(ReadBack.text(location, "railway_station", Language.HI)).endsWith(": रेलवे स्टेशन। क्या यह सही है?");
         assertThat(ReadBack.text(RULES.field("sells_on_own_platform"), false, Language.HI)).endsWith(": नहीं। क्या यह सही है?");
-    }
-
-    @Test
-    void asksAgainWhileSourcesDisagree() {
-        var conflict = ProfileField.MISSING.accept(Claim.of(14_000_000L, FactSource.SPEECH))
-                .accept(Claim.of(17_000_000L, FactSource.DOCUMENT));
-
-        var question = next(SHOP.with("annual_turnover", conflict), Language.HINGLISH);
-
-        assertThat(question.field()).isEqualTo("annual_turnover");
-        assertThat(question.kind()).isEqualTo("ask");
     }
 
     @Test
