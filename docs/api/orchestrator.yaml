@@ -8,7 +8,7 @@ info:
     Pathways and requirement statuses come only from the rules engine (Hard rule 2). Nothing is ever submitted to an
     authority, and every mock output is marked "MOCK — NOT SUBMITTED" (Hard rule 4).
 
-    `x-phase` is the phase that builds an endpoint. Endpoints up to Phase 6 exist. Later phases may refine their
+    `x-phase` is the phase that builds an endpoint. Endpoints up to Phase 7 exist. Later phases may refine their
     endpoints, and must change this file first.
 servers:
   - url: http://localhost:8080
@@ -111,7 +111,7 @@ paths:
       operationId: setFact
       summary: Enter, confirm or correct one fact
       description: |
-        Records the change. From Phase 7 it also runs the rules again.
+        Records the change and runs the rules again.
 
         A confirmed value is always taken as right. An unconfirmed value that differs from the user's own earlier value
         replaces it. If it differs from an organizer's or a document's value, the field becomes conflicting.
@@ -159,6 +159,7 @@ paths:
     get:
       operationId: getDetermination
       summary: The latest result of the rules engine
+      description: The rules run again after every change to a fact. A new result is saved only when something changed.
       x-phase: 7
       responses:
         "200":
@@ -449,22 +450,33 @@ components:
 
     Requirement:
       type: object
-      required: [ruleId, status, explanation, citations]
+      description: One rule that was evaluated. Rules of a step that has not run yet are left out.
+      required: [ruleId, status, explanation, citations, met, waitingFor]
       properties:
         ruleId: {type: string}
         status: {$ref: "#/components/schemas/RequirementStatus"}
-        explanation: {type: string}
+        explanation: {type: string, description: "The rule's description from rules.yaml, in English"}
         citations:
           type: array
           minItems: 1
           items: {$ref: "#/components/schemas/Citation"}
+        met:
+          type: ["string", "null"]
+          enum: ["TRUE", "FALSE", "UNKNOWN", null]
+          description: Only for an applicable condition. FALSE means the requirement is not met.
+        waitingFor:
+          type: array
+          description: >-
+            Facts that are missing or conflicting and that keep this rule open. An UNRESOLVED rule with nothing here is
+            unclear in the official material, and is escalated.
+          items: {type: string}
 
     Determination:
       type: object
       required: [pathway, requirements, ruleTrace, diffFromPrevious, createdAt]
       properties:
         pathway:
-          description: Null while a fact is missing or the case is out of scope
+          description: Null while a fact is missing, the case is out of scope, or the sources leave it unclear
           oneOf:
             - {$ref: "#/components/schemas/Pathway"}
             - {type: "null"}
@@ -481,11 +493,13 @@ components:
               result: {type: string, enum: ["TRUE", "FALSE", "UNKNOWN"]}
               facts:
                 type: object
-                description: The values the rule looked at
+                description: The fields the rule looked at, with their values. Null means missing or conflicting.
                 additionalProperties: true
         diffFromPrevious:
           type: ["string", "null"]
-          description: For example "Pathway changed from X to Y because field Z changed"
+          description: >-
+            In English. For example "Pathway changed from Registration to State licence because annual_turnover changed
+            from Rs. 1,20,00,000 to Rs. 1,80,00,000." Null for the first result.
         createdAt: {type: string, format: date-time}
 
     Issue:

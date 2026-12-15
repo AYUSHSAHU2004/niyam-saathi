@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Phase 6. Sessions, profile tracking and the next question work with typed input. The phases in `CLAUDE.md` build the rest.
+Status: Phase 7. Sessions, profile tracking, the next question and the rules engine work with typed input. The phases in `CLAUDE.md` build the rest.
 
 ## Components
 
@@ -77,6 +77,9 @@ stateDiagram-v2
     PACK --> [*]
 ```
 
+`DETERMINE` runs inside each request that changes a fact, so a session never rests in it. Until Phases 16 and 17 build the
+outputs, a session stops at `CHECKLIST` or `ESCALATE`.
+
 **Two things can happen in any state:**
 
 - A fact changes. `DETERMINE` runs again and the difference from the previous result is saved.
@@ -100,6 +103,22 @@ stateDiagram-v2
 - The user can also give and confirm a value in one step, which makes it `verified` from any status.
 - A critical fact counts for the rules only once it is `verified`. Other facts count once they are `provided`.
 - A `conflicting` fact has no value. Every claim is kept, so the user can be asked which one is right.
+
+## Rules engine
+
+The engine is a pure function: confirmed facts and `rules.yaml` in, a determination out. It follows the evaluation steps at
+the top of `rules.yaml`, and no model takes part (Hard rule 2). A determination holds:
+
+- the pathway, or none while a fact is missing, the case is out of scope, or the sources leave it unclear
+- one status for every rule it evaluated, with its citations, whether an applicable condition is met, and the facts it waits for
+- a trace of every rule with the values it looked at
+
+An `UNRESOLVED` rule that waits for no fact is unclear in the official material, and is escalated in Phase 9.
+
+After every change to a fact, the engine runs again in the same request. A new result is saved only when something changed,
+with a plain diff from the last saved one, such as "Pathway changed from Registration to State licence because annual_turnover
+changed from Rs. 1,20,00,000 to Rs. 1,80,00,000." Nothing is saved while the only change is a critical value waiting to be read
+back, because it does not count until then. The question picker reads the open facts from the same result, so the two never disagree.
 
 **The next question** is the open fact that most undecided rules depend on. Only rules that can still change the result
 count, and a tie follows the order of `fields.yaml`. The steps follow `rules.yaml`: first whether the case belongs to this journey, then

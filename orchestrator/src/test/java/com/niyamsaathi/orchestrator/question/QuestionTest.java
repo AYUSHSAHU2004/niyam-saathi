@@ -10,6 +10,7 @@ import com.niyamsaathi.orchestrator.profile.Claim;
 import com.niyamsaathi.orchestrator.profile.FactSource;
 import com.niyamsaathi.orchestrator.profile.Profile;
 import com.niyamsaathi.orchestrator.profile.ProfileField;
+import com.niyamsaathi.orchestrator.rules.Field;
 import org.junit.jupiter.api.Test;
 
 class QuestionTest {
@@ -72,10 +73,10 @@ class QuestionTest {
 
     @Test
     void writesRupeesWithIndianCommas() {
-        assertThat(ReadBack.withIndianCommas(0)).isEqualTo("0");
-        assertThat(ReadBack.withIndianCommas(999)).isEqualTo("999");
-        assertThat(ReadBack.withIndianCommas(1_000)).isEqualTo("1,000");
-        assertThat(ReadBack.withIndianCommas(100_000)).isEqualTo("1,00,000");
-        assertThat(ReadBack.withIndianCommas(500_000_000)).isEqualTo("50,00,00,000");
+        assertThat(Field.withIndianCommas(0)).isEqualTo("0");
+        assertThat(Field.withIndianCommas(999)).isEqualTo("999");
+        assertThat(Field.withIndianCommas(1_000)).isEqualTo("1,000");
+        assertThat(Field.withIndianCommas(100_000)).isEqualTo("1,00,000");
+        assertThat(Field.withIndianCommas(500_000_000)).isEqualTo("50,00,00,000");
     }
 }

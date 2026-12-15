@@ -15,6 +15,22 @@ public sealed interface Condition {
     /** The unknown facts that keep this condition UNKNOWN. Empty when it is already TRUE or FALSE. */
     Set<String> openFields(Map<String, Object> facts);
 
+    /** Every field that the condition looks at. */
+    default Set<String> fields() {
+        return switch (this) {
+            case All all -> fieldsOf(all.parts());
+            case Any any -> fieldsOf(any.parts());
+            case Not not -> not.part().fields();
+            case Comparison comparison -> Set.of(comparison.field());
+        };
+    }
+
+    private static Set<String> fieldsOf(List<Condition> parts) {
+        var fields = new LinkedHashSet<String>();
+        parts.forEach(part -> fields.addAll(part.fields()));
+        return fields;
+    }
+
     record All(List<Condition> parts) implements Condition {
         @Override
         public Truth evaluate(Map<String, Object> facts) {

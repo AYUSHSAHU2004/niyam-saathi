@@ -2,6 +2,7 @@ package com.niyamsaathi.orchestrator.rules;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -14,6 +15,24 @@ import com.fasterxml.jackson.databind.JsonNode;
  */
 public record Field(String name, String type, boolean critical, Map<String, Map<String, String>> values,
                     Map<String, String> question) {
+
+    private static final Map<String, List<String>> YES_NO = Map.of(
+            "en", List.of("yes", "no"), "hi", List.of("हाँ", "नहीं"), "hinglish", List.of("haan", "nahi"));
+
+    /** The value in words, in en, hi or hinglish. Rupees get Indian commas, such as Rs. 1,80,00,000. */
+    public String describe(Object value, String language) {
+        return switch (value) {
+            case Boolean answer -> YES_NO.get(language).get(answer ? 0 : 1);
+            case Long rupees -> (language.equals("hi") ? "₹" : "Rs. ") + withIndianCommas(rupees);
+            case List<?> items -> items.stream().map(item -> values.get(item).get(language)).collect(Collectors.joining("; "));
+            default -> values.get(value).get(language);
+        };
+    }
+
+    /** 18000000 becomes 1,80,00,000. */
+    public static String withIndianCommas(long number) {
+        return Long.toString(number).replaceAll("(?<=\\d)(?=(\\d\\d)*\\d{3}$)", ",");
+    }
 
     /** Turns JSON into a Boolean, a Long, a String or a list of Strings, or explains why it does not fit. */
     public Object read(JsonNode json) {

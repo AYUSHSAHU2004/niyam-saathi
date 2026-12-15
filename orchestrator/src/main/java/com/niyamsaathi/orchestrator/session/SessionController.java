@@ -77,6 +77,12 @@ public class SessionController {
         return SessionView.of(sessions.setFact(id, field, fact.value(), fact.confirmed(), fact.reason()));
     }
 
+    @GetMapping("/{id}/determination")
+    ResponseEntity<DeterminationRepository.Saved> determination(@PathVariable UUID id) {
+        return sessions.determination(id).map(ResponseEntity::ok)
+                .orElseThrow(() -> new NoResultYetException("There is no result yet. Give at least one fact first."));
+    }
+
     @GetMapping("/{id}/next-question")
     ResponseEntity<Question> nextQuestion(@PathVariable UUID id) {
         return sessions.nextQuestion(id).map(ResponseEntity::ok).orElse(ResponseEntity.noContent().build());

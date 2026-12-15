@@ -32,6 +32,11 @@ public record RuleBook(List<String> pathwayOrder, List<Rule> rules, Map<String, 
         return field(fieldName).read(json);
     }
 
+    public Rule rule(String id) {
+        return rules.stream().filter(rule -> rule.id().equals(id)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("No rule " + id + " in rules.yaml"));
+    }
+
     public List<Rule> rules(Rule.Type type) {
         return rules.stream().filter(rule -> rule.type() == type).toList();
     }
@@ -54,9 +59,13 @@ public record RuleBook(List<String> pathwayOrder, List<Rule> rules, Map<String, 
     @SuppressWarnings("unchecked")
     private static Rule rule(Map<String, Object> yaml) {
         var outcome = (Map<String, String>) yaml.get("outcome");
+        var citations = ((List<Map<String, Object>>) yaml.get("citations")).stream()
+                .map(cite -> new Rule.Citation((String) cite.get("file"), (Integer) cite.get("page"),
+                        String.valueOf(cite.get("clause")), (String) cite.get("quote")))
+                .toList();
         return new Rule((String) yaml.get("id"), Rule.Type.valueOf(((String) yaml.get("type")).toUpperCase()),
-                Condition.parse(yaml.get("condition")), outcome.get("status"), outcome.get("pathway"),
-                yaml.containsKey("metWhen") ? Condition.parse(yaml.get("metWhen")) : null);
+                ((String) yaml.get("description")).strip(), Condition.parse(yaml.get("condition")), outcome.get("status"),
+                outcome.get("pathway"), yaml.containsKey("metWhen") ? Condition.parse(yaml.get("metWhen")) : null, citations);
     }
 
     private static Map<String, Object> yaml(Path file) {

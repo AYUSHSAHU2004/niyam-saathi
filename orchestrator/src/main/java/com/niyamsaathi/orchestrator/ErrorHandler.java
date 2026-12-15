@@ -1,6 +1,7 @@
 package com.niyamsaathi.orchestrator;
 
 import com.niyamsaathi.orchestrator.rules.InvalidFactException;
+import com.niyamsaathi.orchestrator.session.NoResultYetException;
 import com.niyamsaathi.orchestrator.session.SessionNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -22,9 +23,9 @@ class ErrorHandler {
         return new Error(e.getMessage());
     }
 
-    @ExceptionHandler
+    @ExceptionHandler({SessionNotFoundException.class, NoResultYetException.class})
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    Error noSession(SessionNotFoundException e) {
+    Error notFound(RuntimeException e) {
         return new Error(e.getMessage());
     }
 

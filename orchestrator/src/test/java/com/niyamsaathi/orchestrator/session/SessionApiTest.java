@@ -114,17 +114,85 @@ class SessionApiTest {
 
     @Test
     void answeringEveryQuestionOfAGoldenProfileEndsWithNothingToAsk() {
-        JsonNode facts = verifiedGoldenProfiles().stream()
-                .filter(profile -> profile.get("id").textValue().startsWith("01-")).findFirst().orElseThrow().get("facts");
+        JsonNode facts = golden("01").get("facts");
 
+        assertThat(answerEveryQuestion(facts)).isEqualTo(facts.size());
+    }
+
+    /** Answers each question with the profile's value, as confirmed. Returns how many were asked. */
+    private int answerEveryQuestion(JsonNode facts) {
         int asked = 0;
         for (JsonNode question = nextQuestion(); question != null; question = nextQuestion()) {
             String field = question.get("field").textValue();
+            assertThat(facts.has(field)).as(field).isTrue();
             setFact(field, facts.get(field), true);
             assertThat(++asked).isLessThanOrEqualTo(facts.size());
         }
+        return asked;
+    }
 
-        assertThat(asked).isEqualTo(facts.size());
+    private static JsonNode golden(String number) {
+        return verifiedGoldenProfiles().stream()
+                .filter(profile -> profile.get("id").textValue().startsWith(number + "-")).findFirst().orElseThrow();
+    }
+
+    private static JsonNode requirement(JsonNode determination, String ruleId) {
+        for (JsonNode requirement : determination.get("requirements")) {
+            if (requirement.get("ruleId").textValue().equals(ruleId)) {
+                return requirement;
+            }
+        }
+        throw new AssertionError(ruleId + " is not in the determination");
+    }
+
+    private int determinationsSaved() {
+        return database.sql("SELECT count(*) FROM determination WHERE session_id = ?")
+                .param(UUID.fromString(session.substring("/sessions/".length()))).query(Integer.class).single();
+    }
+
+    /** Demo case (a), through the API: every fact is confirmed, then the turnover is corrected. */
+    @Test
+    void savesEachNewResultWithWhatChanged() {
+        assertThat(http.getForEntity(session + "/determination", JsonNode.class).getStatusCode().value()).isEqualTo(404);
+        upload(Map.of("separated_from_toilet_and_drain", true)); // only a licence looks at this, so registration ignores it
+        answerEveryQuestion(golden("02").get("facts"));
+
+        JsonNode first = http.getForObject(session + "/determination", JsonNode.class);
+        assertThat(first.get("pathway").textValue()).isEqualTo("REGISTRATION");
+        assertThat(http.getForObject(session, JsonNode.class).get("state").textValue()).isEqualTo("CHECKLIST");
+        int saved = determinationsSaved();
+
+        setFact("has_pan", true, true); // the same value again: nothing new
+        setFact("annual_turnover", 18_000_000, false);
+        assertThat(determinationsSaved()).isEqualTo(saved); // waits for the read-back
+        assertThat(nextQuestion().get("kind").textValue()).isEqualTo("confirm");
+        setFact("annual_turnover", 18_000_000, true);
+        assertThat(determinationsSaved()).isEqualTo(saved + 1);
+
+        JsonNode latest = http.getForObject(session + "/determination", JsonNode.class);
+        assertThat(latest.get("pathway").textValue()).isEqualTo("STATE_LICENCE");
+        // Only the turnover is named, although the licence rules look at facts that registration did not
+        assertThat(latest.get("diffFromPrevious").textValue()).startsWith("Pathway changed from Registration to State licence "
+                + "because annual_turnover changed from Rs. 1,20,00,000 to Rs. 1,80,00,000.\nRequirements that changed:\n");
+        JsonNode declaration = requirement(latest, "DOC-LIC-DECLARATION");
+        assertThat(declaration.get("status").textValue()).isEqualTo("APPLICABLE");
+        assertThat(declaration.at("/citations/0/page").intValue()).isEqualTo(5);
+        assertThat(declaration.get("explanation").textValue()).isNotBlank();
+        assertThat(latest.get("ruleTrace").size()).isGreaterThan(latest.get("requirements").size() - 1);
+        assertThat(http.getForObject(session, JsonNode.class).get("state").textValue()).isEqualTo("CLARIFY"); // a licence needs more facts
+    }
+
+    /** Demo case (e): the facts are complete, but one rule is unclear. */
+    @Test
+    void escalatesWhenAnApplicableRuleIsUnclear() {
+        answerEveryQuestion(golden("10").get("facts"));
+
+        JsonNode result = http.getForObject(session + "/determination", JsonNode.class);
+        assertThat(result.get("pathway").textValue()).isEqualTo("REGISTRATION");
+        JsonNode unclear = requirement(result, "PATH-UNCLEAR-INTERSTATE-SUPPLY");
+        assertThat(unclear.get("status").textValue()).isEqualTo("UNRESOLVED");
+        assertThat(unclear.get("waitingFor")).isEmpty();
+        assertThat(http.getForObject(session, JsonNode.class).get("state").textValue()).isEqualTo("ESCALATE");
     }
 
     @Test
@@ -153,7 +221,7 @@ class SessionApiTest {
                         entry.getKey().getPatternValues().iterator().next()))
                 .toList();
 
-        assertThat(built).hasSize(6).allMatch(documented::contains);
+        assertThat(built).hasSize(7).allMatch(documented::contains);
     }
 
     /** Such as "get /sessions/{}". The contract and the code may name a path parameter differently. */
