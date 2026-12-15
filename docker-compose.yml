@@ -27,7 +27,10 @@ services:
       retries: 10
 
   orchestrator:
-    build: ./orchestrator
+    build:
+      context: ./orchestrator
+      additional_contexts:
+        rules: ./rules
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/niyam_saathi
       DB_USER: niyam

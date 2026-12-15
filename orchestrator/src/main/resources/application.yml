@@ -7,6 +7,13 @@ spring:
     password: ${DB_PASSWORD:niyam_local_only}
     hikari:
       connection-timeout: 3000
+  jackson:
+    deserialization:
+      fail-on-null-for-primitives: true
+      fail-on-unknown-properties: true
 
 ai-service:
   url: ${AI_SERVICE_URL:http://localhost:8000}
+
+rules:
+  folder: ${RULES_FOLDER:../rules}

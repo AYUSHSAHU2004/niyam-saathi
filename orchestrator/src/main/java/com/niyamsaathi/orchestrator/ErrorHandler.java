@@ -1,0 +1,36 @@
+package com.niyamsaathi.orchestrator;
+
+import com.niyamsaathi.orchestrator.rules.InvalidFactException;
+import com.niyamsaathi.orchestrator.session.SessionNotFoundException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+/** Turns expected problems into the Error of the contract. Messages never repeat what the user sent. */
+@RestControllerAdvice
+class ErrorHandler {
+
+    record Error(String message) {
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    Error invalidFact(InvalidFactException e) {
+        return new Error(e.getMessage());
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    Error noSession(SessionNotFoundException e) {
+        return new Error(e.getMessage());
+    }
+
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    Error unreadable() {
+        return new Error("The request does not fit the contract in docs/api/orchestrator.yaml");
+    }
+}

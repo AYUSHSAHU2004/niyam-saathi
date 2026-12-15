@@ -1,6 +1,6 @@
 # Architecture
 
-Status: scaffold (Phase 5). Only the health endpoints and the database schema exist. The phases in `CLAUDE.md` build the rest.
+Status: Phase 6. Sessions, profile tracking and the next question work with typed input. The phases in `CLAUDE.md` build the rest.
 
 ## Components
 
@@ -84,9 +84,30 @@ stateDiagram-v2
 
 A gap does not stop a mock application. A missing document or a condition that is not met is listed in it (see [scope.md](scope.md), section 6).
 
+## Facts and questions
+
+```mermaid
+stateDiagram-v2
+    [*] --> missing
+    missing --> provided: a first value
+    provided --> verified: the user confirms
+    provided --> conflicting: another source disagrees
+    verified --> conflicting: another source disagrees
+    verified --> provided: the user corrects their own words
+    conflicting --> verified: the user confirms one value
+```
+
+- The user can also give and confirm a value in one step, which makes it `verified` from any status.
+- A critical fact counts for the rules only once it is `verified`. Other facts count once they are `provided`.
+- A `conflicting` fact has no value. Every claim is kept, so the user can be asked which one is right.
+
+**The next question** is the open fact that most undecided rules depend on. Only rules that can still change the result
+count, and a tie follows the order of `fields.yaml`. The steps follow `rules.yaml`: first whether the case belongs to this journey, then
+the pathway, then the documents and conditions. If the fact already has an unconfirmed value, the question reads it back.
+
 ## Data
 
-The schema is in [V1__domain_model.sql](../orchestrator/src/main/resources/db/migration/V1__domain_model.sql). Flyway applies it when the orchestrator starts.
+The schema is in [db/migration](../orchestrator/src/main/resources/db/migration). Flyway applies it when the orchestrator starts.
 
 ```mermaid
 erDiagram

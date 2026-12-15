@@ -86,6 +86,10 @@ def test_field_is_complete_and_used(field):
     assert set(field["question"]) == {"en", "hi", "hinglish"}
     assert re.search(r"[ऀ-ॿ]", field["question"]["hi"])
     assert field["question"]["hinglish"].isascii()
+    for name in field.get("values", {}).values():
+        assert set(name) == {"en", "hi", "hinglish"}
+        assert re.search(r"[ऀ-ॿ]", name["hi"])
+        assert name["hinglish"].isascii()
     assert any(leaf["field"] == field["name"] for rule in RULES for leaf in rule_leaves(rule))
 
 

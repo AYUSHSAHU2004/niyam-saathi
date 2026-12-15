@@ -1,0 +1,84 @@
+package com.niyamsaathi.orchestrator.session;
+
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.niyamsaathi.orchestrator.profile.ProfileField;
+import com.niyamsaathi.orchestrator.question.Language;
+import com.niyamsaathi.orchestrator.question.Question;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/** The contract is docs/api/orchestrator.yaml. */
+@RestController
+@RequestMapping("/sessions")
+public class SessionController {
+
+    private final SessionService sessions;
+
+    SessionController(SessionService sessions) {
+        this.sessions = sessions;
+    }
+
+    // Jackson turns an exception in a constructor into an unreadable request, which ErrorHandler answers with 400
+
+    record NewSession(Language language) {
+        NewSession {
+            Objects.requireNonNull(language);
+        }
+    }
+
+    record OrganizerProfile(Map<String, JsonNode> facts) {
+        OrganizerProfile {
+            Objects.requireNonNull(facts);
+        }
+    }
+
+    record Fact(@JsonProperty(required = true) JsonNode value, @JsonProperty(required = true) boolean confirmed, String reason) {
+    }
+
+    record SessionView(UUID id, Session.State state, Language language, String createdAt, Map<String, ProfileField> profile) {
+
+        static SessionView of(Session session) {
+            return new SessionView(session.id(), session.state(), session.language(), session.createdAt().toString(),
+                    session.profile().fields());
+        }
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    SessionView create(@RequestBody NewSession request) {
+        return SessionView.of(sessions.create(request.language()));
+    }
+
+    @GetMapping("/{id}")
+    SessionView get(@PathVariable UUID id) {
+        return SessionView.of(sessions.get(id));
+    }
+
+    @PostMapping("/{id}/organizer-profile")
+    SessionView uploadOrganizerProfile(@PathVariable UUID id, @RequestBody OrganizerProfile request) {
+        return SessionView.of(sessions.uploadOrganizerProfile(id, request.facts()));
+    }
+
+    @PutMapping("/{id}/facts/{field}")
+    SessionView setFact(@PathVariable UUID id, @PathVariable String field, @RequestBody Fact fact) {
+        return SessionView.of(sessions.setFact(id, field, fact.value(), fact.confirmed(), fact.reason()));
+    }
+
+    @GetMapping("/{id}/next-question")
+    ResponseEntity<Question> nextQuestion(@PathVariable UUID id) {
+        return sessions.nextQuestion(id).map(ResponseEntity::ok).orElse(ResponseEntity.noContent().build());
+    }
+}

@@ -1,7 +1,7 @@
 # Every profile field used by rules.yaml.
 #
 # critical: read the value back to the user and get a confirmation (Hard rule 6).
-# question: en = English, hi = Hindi, hinglish = Hindi in Roman script.
+# question, values: en = English, hi = Hindi, hinglish = Hindi in Roman script.
 # There is no "when to ask" setting. A field needs asking only while some rule
 # is still unknown because of it. See "How rules are evaluated" in rules.yaml.
 
@@ -22,37 +22,121 @@ fields:
     critical: true
     values:
       # Manufacturing
-      general_manufacturing: Making food such as snacks, sweets, pickles, bakery items, spices or beverages
-      repacking: Buying food in bulk and repacking it into smaller packs
-      relabelling: Getting food made by another manufacturer and selling it under your own label
-      grain_milling: Milling grains, cereals or pulses, such as a flour mill
-      dairy: Processing milk or making milk products
-      vegetable_oil: Making or refining vegetable oil
-      meat_processing: Processing meat or poultry
-      fish_processing: Processing fish
-      slaughtering: Slaughtering animals or poultry
-      export_manufacturing: Making food only for export that does not follow FSSAI product standards, or as a 100% export oriented unit
+      general_manufacturing:
+        en: Making food such as snacks, sweets, pickles, bakery items, spices or beverages
+        hi: स्नैक्स, मिठाई, अचार, बेकरी आइटम, मसाले या पेय जैसा खाने का सामान बनाना
+        hinglish: Snacks, mithai, achaar, bakery items, masale ya drinks jaisa khane ka saamaan banana
+      repacking:
+        en: Buying food in bulk and repacking it into smaller packs
+        hi: थोक में खाने का सामान खरीदकर छोटे पैक बनाना
+        hinglish: Bulk mein khane ka saamaan khareedkar chhote pack banana
+      relabelling:
+        en: Getting food made by another manufacturer and selling it under your own label
+        hi: किसी और निर्माता से सामान बनवाकर अपने लेबल पर बेचना
+        hinglish: Kisi aur manufacturer se saamaan banwakar apne label par bechna
+      grain_milling:
+        en: Milling grains, cereals or pulses, such as a flour mill
+        hi: अनाज या दाल की मिलिंग, जैसे आटा चक्की
+        hinglish: Anaaj ya daal ki milling, jaise aata chakki
+      dairy:
+        en: Processing milk or making milk products
+        hi: दूध की प्रोसेसिंग या दूध से बनी चीज़ें बनाना
+        hinglish: Doodh ki processing ya doodh se bani cheezein banana
+      vegetable_oil:
+        en: Making or refining vegetable oil
+        hi: खाने का वनस्पति तेल बनाना या रिफ़ाइन करना
+        hinglish: Khane ka vegetable oil banana ya refine karna
+      meat_processing:
+        en: Processing meat or poultry
+        hi: मांस या पोल्ट्री की प्रोसेसिंग
+        hinglish: Meat ya poultry ki processing
+      fish_processing:
+        en: Processing fish
+        hi: मछली की प्रोसेसिंग
+        hinglish: Machhli ki processing
+      slaughtering:
+        en: Slaughtering animals or poultry
+        hi: पशु या पोल्ट्री का वध
+        hinglish: Pashu ya poultry ka slaughter
+      export_manufacturing:
+        en: Making food only for export that does not follow FSSAI product standards, or as a 100% export oriented unit
+        hi: सिर्फ़ एक्सपोर्ट के लिए खाने का सामान बनाना, जो FSSAI के प्रोडक्ट मानकों पर नहीं बनता, या 100% एक्सपोर्ट यूनिट के रूप में
+        hinglish: Sirf export ke liye khane ka saamaan banana, jo FSSAI ke product standards par nahi banta, ya 100% export unit ke roop mein
       # Trade
-      retail: Selling food bought from others directly to customers
-      wholesale: Selling food in bulk to shops or resellers
-      distribution: Distributing food from manufacturers to sellers
-      storage: Running a food warehouse or cold storage
-      transport: Transporting food in vehicles
-      direct_selling: Selling for a direct selling company
-      import: Importing food into India
-      merchant_export: Exporting food made by others
+      retail:
+        en: Selling food bought from others directly to customers
+        hi: दूसरों से खरीदा खाने का सामान सीधे ग्राहकों को बेचना
+        hinglish: Doosron se khareeda khane ka saamaan seedhe customers ko bechna
+      wholesale:
+        en: Selling food in bulk to shops or resellers
+        hi: दुकानों या विक्रेताओं को थोक में बेचना
+        hinglish: Dukaanon ya resellers ko bulk mein bechna
+      distribution:
+        en: Distributing food from manufacturers to sellers
+        hi: निर्माताओं से विक्रेताओं तक खाने का सामान पहुँचाना
+        hinglish: Manufacturers se sellers tak khane ka saamaan pahunchana
+      storage:
+        en: Running a food warehouse or cold storage
+        hi: खाने के सामान का गोदाम या कोल्ड स्टोरेज चलाना
+        hinglish: Khane ke saamaan ka godown ya cold storage chalana
+      transport:
+        en: Transporting food in vehicles
+        hi: गाड़ियों से खाने का सामान ढोना
+        hinglish: Gaadiyon se khane ka saamaan transport karna
+      direct_selling:
+        en: Selling for a direct selling company
+        hi: किसी डायरेक्ट सेलिंग कंपनी के लिए बेचना
+        hinglish: Kisi direct selling company ke liye bechna
+      import:
+        en: Importing food into India
+        hi: विदेश से भारत में खाने का सामान मँगाना (इम्पोर्ट)
+        hinglish: Videsh se India mein khane ka saamaan import karna
+      merchant_export:
+        en: Exporting food made by others
+        hi: दूसरों का बनाया खाने का सामान एक्सपोर्ट करना
+        hinglish: Doosron ka banaya khane ka saamaan export karna
       # Food service
-      restaurant: Restaurant, cafe or cloud kitchen
-      catering: Preparing and serving food at events or institutions
-      canteen: Canteen or club
-      food_vending: Dhaba, food stall, food truck, home canteen or dabba service
-      snack_shop: Small tea or snack shop
-      hawker: Selling food while moving from place to place
+      restaurant:
+        en: Restaurant, cafe or cloud kitchen
+        hi: रेस्टोरेंट, कैफ़े या क्लाउड किचन
+        hinglish: Restaurant, cafe ya cloud kitchen
+      catering:
+        en: Preparing and serving food at events or institutions
+        hi: कार्यक्रमों या संस्थानों में खाना बनाकर परोसना (केटरिंग)
+        hinglish: Events ya institutions mein khana banakar serve karna (catering)
+      canteen:
+        en: Canteen or club
+        hi: कैंटीन या क्लब
+        hinglish: Canteen ya club
+      food_vending:
+        en: Dhaba, food stall, food truck, home canteen or dabba service
+        hi: ढाबा, खाने का स्टॉल, फ़ूड ट्रक, घर की कैंटीन या डब्बा सर्विस
+        hinglish: Dhaba, food stall, food truck, ghar ki canteen ya dabba service
+      snack_shop:
+        en: Small tea or snack shop
+        hi: चाय या नाश्ते की छोटी दुकान
+        hinglish: Chai ya nashte ki chhoti dukaan
+      hawker:
+        en: Selling food while moving from place to place
+        hi: घूम-घूमकर खाने का सामान बेचना
+        hinglish: Ghoom-ghoomkar khane ka saamaan bechna
       # Not covered by this assistant
-      hotel: Hotel with rooms
-      mid_day_meal: Mid-day meal scheme kitchen or canteen
-      anganwadi: Anganwadi centre
-      other: Anything else
+      hotel:
+        en: Hotel with rooms
+        hi: कमरों वाला होटल
+        hinglish: Kamron wala hotel
+      mid_day_meal:
+        en: Mid-day meal scheme kitchen or canteen
+        hi: मिड-डे मील योजना का किचन या कैंटीन
+        hinglish: Mid-day meal scheme ka kitchen ya canteen
+      anganwadi:
+        en: Anganwadi centre
+        hi: आंगनवाड़ी केंद्र
+        hinglish: Anganwadi centre
+      other:
+        en: Anything else
+        hi: कुछ और
+        hinglish: Kuch aur
     question:
       en: What exactly do you do with the food? For example, do you make it, repack it, sell it, or cook and serve it?
       hi: आप खाने के सामान के साथ क्या काम करते हैं? जैसे खुद बनाते हैं, रीपैक करते हैं, सिर्फ़ बेचते हैं, या पकाकर परोसते हैं?
@@ -73,13 +157,34 @@ fields:
     type: list
     critical: true
     values:
-      none: None of these
-      proprietary_food: Proprietary food
-      health_supplement: Health supplement, nutraceutical or food for special dietary or medical use
-      non_specified_food: Novel food, or food or an ingredient with no FSSAI standard
-      ayurveda_aahara: Ayurveda Aahara
-      irradiated_food: Food treated with radiation
-      packaged_drinking_water: Packaged drinking water, mineral water or carbonated water
+      none:
+        en: None of these
+        hi: इनमें से कोई नहीं
+        hinglish: Inmein se koi nahi
+      proprietary_food:
+        en: Proprietary food
+        hi: प्रोप्राइटरी फ़ूड
+        hinglish: Proprietary food
+      health_supplement:
+        en: Health supplement, nutraceutical or food for special dietary or medical use
+        hi: हेल्थ सप्लीमेंट, न्यूट्रास्युटिकल, या ख़ास डाइट या मेडिकल इस्तेमाल वाला फ़ूड
+        hinglish: Health supplement, nutraceutical, ya khaas diet ya medical use wala food
+      non_specified_food:
+        en: Novel food, or food or an ingredient with no FSSAI standard
+        hi: नया (नॉवेल) फ़ूड, या ऐसा फ़ूड या सामग्री जिसका FSSAI मानक नहीं है
+        hinglish: Novel food, ya aisa food ya ingredient jiska FSSAI standard nahi hai
+      ayurveda_aahara:
+        en: Ayurveda Aahara
+        hi: आयुर्वेद आहार
+        hinglish: Ayurveda Aahara
+      irradiated_food:
+        en: Food treated with radiation
+        hi: रेडिएशन से ट्रीट किया गया फ़ूड
+        hinglish: Radiation se treat kiya gaya food
+      packaged_drinking_water:
+        en: Packaged drinking water, mineral water or carbonated water
+        hi: पैकेज्ड पीने का पानी, मिनरल वॉटर या कार्बोनेटेड वॉटर
+        hinglish: Packaged drinking water, mineral water ya carbonated water
     question:
       en: Do you make any of these - health supplements, Ayurveda Aahara, proprietary or novel food, irradiated food, or packaged drinking water?
       hi: क्या आप इनमें से कुछ बनाते हैं - हेल्थ सप्लीमेंट, आयुर्वेद आहार, प्रोप्राइटरी या नया (नॉवेल) फ़ूड, रेडिएशन वाला फ़ूड, या पैकेज्ड पीने का पानी?
@@ -126,10 +231,22 @@ fields:
     type: enum
     critical: true
     values:
-      ordinary: Home, shop, kitchen, factory or any other ordinary place
-      railway_station: Railway station
-      airport_or_seaport: Airport or seaport
-      central_government: Premises of a central government agency
+      ordinary:
+        en: Home, shop, kitchen, factory or any other ordinary place
+        hi: घर, दुकान, किचन, फ़ैक्ट्री या कोई और आम जगह
+        hinglish: Ghar, dukaan, kitchen, factory ya koi aur aam jagah
+      railway_station:
+        en: Railway station
+        hi: रेलवे स्टेशन
+        hinglish: Railway station
+      airport_or_seaport:
+        en: Airport or seaport
+        hi: एयरपोर्ट या बंदरगाह
+        hinglish: Airport ya seaport
+      central_government:
+        en: Premises of a central government agency
+        hi: केंद्र सरकार की किसी एजेंसी का परिसर
+        hinglish: Central government ki kisi agency ka premises
     question:
       en: Is your business inside a railway station, an airport, a seaport or a central government premises?
       hi: क्या आपका बिज़नेस रेलवे स्टेशन, एयरपोर्ट, बंदरगाह या केंद्र सरकार के किसी परिसर के अंदर है?
@@ -151,11 +268,26 @@ fields:
     type: enum
     critical: false
     values:
-      proprietorship: One owner
-      partnership: Partnership firm
-      company: Company
-      cooperative: Cooperative society
-      society_or_trust: Other society or trust
+      proprietorship:
+        en: One owner
+        hi: एक मालिक
+        hinglish: Ek maalik
+      partnership:
+        en: Partnership firm
+        hi: पार्टनरशिप फ़र्म
+        hinglish: Partnership firm
+      company:
+        en: Company
+        hi: कंपनी
+        hinglish: Company
+      cooperative:
+        en: Cooperative society
+        hi: कोऑपरेटिव सोसाइटी
+        hinglish: Cooperative society
+      society_or_trust:
+        en: Other society or trust
+        hi: कोई और सोसाइटी या ट्रस्ट
+        hinglish: Koi aur society ya trust
     question:
       en: Who owns the business - one person, a partnership, a company, a cooperative, or another society or trust?
       hi: बिज़नेस किसका है - एक व्यक्ति का, पार्टनरशिप का, कंपनी का, कोऑपरेटिव का, या किसी और सोसाइटी या ट्रस्ट का?
@@ -202,9 +334,18 @@ fields:
     type: enum
     critical: false
     values:
-      municipal: Municipal supply
-      private_supply: Supplied by a mall, market or other private provider
-      groundwater: Own borewell or other groundwater
+      municipal:
+        en: Municipal supply
+        hi: नगर निगम की सप्लाई
+        hinglish: Municipal supply
+      private_supply:
+        en: Supplied by a mall, market or other private provider
+        hi: मॉल, मार्केट या किसी और प्राइवेट सप्लायर का पानी
+        hinglish: Mall, market ya kisi aur private supplier ka paani
+      groundwater:
+        en: Own borewell or other groundwater
+        hi: अपना बोरवेल या ज़मीन का दूसरा पानी
+        hinglish: Apna borewell ya zameen ka doosra paani
     question:
       en: Where does your water come from - municipal supply, a private supplier, or your own borewell?
       hi: आपका पानी कहाँ से आता है - नगर निगम की सप्लाई, प्राइवेट सप्लायर, या अपना बोरवेल?

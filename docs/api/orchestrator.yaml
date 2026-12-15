@@ -8,7 +8,7 @@ info:
     Pathways and requirement statuses come only from the rules engine (Hard rule 2). Nothing is ever submitted to an
     authority, and every mock output is marked "MOCK — NOT SUBMITTED" (Hard rule 4).
 
-    `x-phase` is the phase that builds an endpoint. Only `/health` exists after Phase 5. Later phases may refine their
+    `x-phase` is the phase that builds an endpoint. Endpoints up to Phase 6 exist. Later phases may refine their
     endpoints, and must change this file first.
 servers:
   - url: http://localhost:8080
@@ -74,7 +74,9 @@ paths:
     post:
       operationId: uploadOrganizerProfile
       summary: Pre-fill the profile from an organizer's file
-      description: Each fact gets the source "organizer". Critical facts are still read back to the user.
+      description: |
+        Each fact gets the source "organizer". Critical facts are still read back to the user. If one fact does not fit its
+        field, nothing is saved.
       x-phase: 6
       requestBody:
         required: true
@@ -108,7 +110,11 @@ paths:
     put:
       operationId: setFact
       summary: Enter, confirm or correct one fact
-      description: Runs the rules again and records what changed.
+      description: |
+        Records the change. From Phase 7 it also runs the rules again.
+
+        A confirmed value is always taken as right. An unconfirmed value that differs from the user's own earlier value
+        replaces it. If it differs from an organizer's or a document's value, the field becomes conflicting.
       x-phase: 6
       requestBody:
         required: true
@@ -120,7 +126,7 @@ paths:
               properties:
                 value: {description: "Boolean, number, text or list, as fields.yaml says"}
                 confirmed: {type: boolean, description: "True when the user agreed to the value that was read back"}
-                reason: {type: string, description: Why the value changed}
+                reason: {type: string, description: Why the value changed. ID numbers are masked.}
       responses:
         "200":
           description: Updated session
@@ -139,7 +145,7 @@ paths:
       x-phase: 6
       responses:
         "200":
-          description: The missing or open fact that would change the pathway most
+          description: The open fact that most undecided rules depend on
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Question"}
@@ -386,14 +392,29 @@ components:
 
     ProfileField:
       type: object
-      required: [value, source, confidence, status, evidenceQuote]
+      description: The rules use a critical fact only when it is verified
+      required: [value, source, confidence, status, evidenceQuote, claims]
       properties:
-        value: {description: "Null when the status is missing"}
+        value: {description: "Null when the status is missing or conflicting"}
         source:
           type: ["string", "null"]
+          description: speech is anything the user said or typed that is not confirmed yet
           enum: [organizer, speech, document, user_confirmed, null]
         confidence: {type: ["number", "null"], minimum: 0, maximum: 1}
         status: {$ref: "#/components/schemas/FieldStatus"}
+        evidenceQuote: {type: ["string", "null"]}
+        claims:
+          type: array
+          description: The values that disagree. Empty unless the status is conflicting.
+          items: {$ref: "#/components/schemas/Claim"}
+
+    Claim:
+      type: object
+      required: [value, source, confidence, evidenceQuote]
+      properties:
+        value: {}
+        source: {type: string, enum: [organizer, speech, document, user_confirmed]}
+        confidence: {type: ["number", "null"], minimum: 0, maximum: 1}
         evidenceQuote: {type: ["string", "null"]}
 
     FieldStatus:
@@ -402,11 +423,12 @@ components:
 
     Question:
       type: object
-      required: [field, text, kind]
+      required: [field, text, kind, value]
       properties:
         field: {type: string}
         text: {type: string, description: In the session's language}
         kind: {type: string, enum: [ask, confirm], description: confirm reads a critical fact back to the user}
+        value: {description: "The value to confirm. Null when kind is ask."}
 
     Citation:
       type: object
