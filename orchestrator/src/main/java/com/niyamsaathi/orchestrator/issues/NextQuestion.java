@@ -2,6 +2,7 @@ package com.niyamsaathi.orchestrator.issues;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import com.niyamsaathi.orchestrator.determination.Determination;
 import com.niyamsaathi.orchestrator.profile.FieldStatus;
@@ -20,9 +21,10 @@ public final class NextQuestion {
     private NextQuestion() {
     }
 
+    /** @param escalated facts that were escalated after two asks, so they are not asked a third time */
     public static Optional<Question> of(RuleBook ruleBook, Profile profile, Determination determination, List<Issue> issues,
-                                        Language language) {
-        return determination.openFields().stream().findFirst().map(name -> {
+                                        Language language, Set<String> escalated) {
+        return determination.openFields().stream().filter(name -> !escalated.contains(name)).findFirst().map(name -> {
             var known = profile.field(name);
             var issue = issues.stream().filter(candidate -> candidate.asksAbout(name)).findFirst();
             boolean readBack = known.status() == FieldStatus.PROVIDED && !profile.unclear().containsKey(name);

@@ -12,9 +12,10 @@ import java.util.Set;
  * @param pathway   only for pathway rules, otherwise null
  * @param metWhen   only for condition rules, otherwise null
  * @param citations at least one, checked by rules/test_rules.py
+ * @param questionForAuthority only for a rule whose status is UNRESOLVED, otherwise null
  */
 public record Rule(String id, Type type, String description, Condition condition, String status, String pathway,
-                   Condition metWhen, List<Citation> citations) {
+                   Condition metWhen, List<Citation> citations, String questionForAuthority) {
 
     public enum Type { ESCALATE, PATHWAY, DOCUMENT, CONDITION }
 

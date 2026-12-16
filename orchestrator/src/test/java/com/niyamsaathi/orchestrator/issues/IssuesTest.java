@@ -28,11 +28,11 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /** One test group for each issue type, then the golden profiles. */
-class IssuesTest {
+public class IssuesTest {
 
     private static List<Issue> issues(Profile profile, Language language) {
         var determination = Engine.determine(RULES, profile.usableFacts(RULES));
-        return Issues.current(RULES, profile, determination, language, 0.10);
+        return Issues.current(RULES, profile, determination, language, Checks.DEFAULT);
     }
 
     private static ProfileField says(FactSource source, Object value) {
@@ -159,7 +159,7 @@ class IssuesTest {
     }
 
     /** The profile as the user left it: confirmed facts, and the open conflicts and unclear statements. */
-    static Profile profileOf(JsonNode golden) {
+    public static Profile profileOf(JsonNode golden) {
         var fields = new HashMap<String, ProfileField>();
         facts(golden).forEach((name, value) -> fields.put(name, confirmed(value)));
         var unclear = new HashMap<String, Profile.Unclear>();

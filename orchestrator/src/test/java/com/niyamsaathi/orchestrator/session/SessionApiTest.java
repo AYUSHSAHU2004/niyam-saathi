@@ -148,6 +148,33 @@ class SessionApiTest {
         throw new AssertionError(ruleId + " is not in the determination");
     }
 
+    private List<JsonNode> escalations() {
+        var escalations = new java.util.ArrayList<JsonNode>();
+        http.getForObject(session + "/escalations", JsonNode.class).forEach(escalations::add);
+        return escalations;
+    }
+
+    private JsonNode onlyEscalation(String reason) {
+        var found = escalations();
+        assertThat(found).hasSize(1);
+        assertThat(found.getFirst().get("reason").textValue()).isEqualTo(reason);
+        return found.getFirst();
+    }
+
+    private String state() {
+        return http.getForObject(session, JsonNode.class).get("state").textValue();
+    }
+
+    /** Confirms the facts that put the case in this journey, so pathway questions come next. */
+    private void confirmJourneyFacts(JsonNode facts) {
+        for (String field : List.of("activities", "has_existing_fssai_licence", "premises_location", "special_products",
+                "sells_on_own_platform", "premises_in_multiple_states", "supplies_other_states")) {
+            if (facts.has(field)) {
+                setFact(field, facts.get(field), true);
+            }
+        }
+    }
+
     private List<JsonNode> openIssues() {
         var issues = new java.util.ArrayList<JsonNode>();
         http.getForObject(session + "/issues", JsonNode.class).forEach(issues::add);
@@ -295,6 +322,72 @@ class SessionApiTest {
         assertThat(issue.get("questionToAsk").isNull()).isTrue();
     }
 
+    /** Golden case 18 through the API: the conflict stays open after two answers. */
+    @Test
+    void conflictStillOpenAfterTwoAnswersIsEscalatedAndNotAskedAgain() {
+        confirmJourneyFacts(golden("17").get("facts"));
+        upload(Map.of("annual_turnover", 17_000_000));
+        setFact("annual_turnover", 14_000_000, false); // the conflict starts
+        assertThat(openIssue("conflict").get("timesAsked").intValue()).isZero();
+
+        setFact("annual_turnover", 14_000_000, false); // asked once: the same answer again
+        assertThat(openIssue("conflict").get("timesAsked").intValue()).isEqualTo(1);
+        assertThat(escalations()).isEmpty();
+
+        setFact("annual_turnover", 15_500_000, false); // asked twice: a third value
+        JsonNode escalation = onlyEscalation("STILL_OPEN_AFTER_TWO_ASKS");
+        assertThat(escalation.get("subject").textValue()).isEqualTo("annual_turnover");
+        assertThat(escalation.get("questionForAuthority").textValue()).contains("Rs. 1,70,00,000 (organizer)", "Rs. 1,40,00,000 (speech)");
+        assertThat(escalation.get("citations")).isNotEmpty();
+        assertThat(http.getForEntity(session + "/next-question", JsonNode.class).getStatusCode().value()).isEqualTo(204);
+        assertThat(state()).isEqualTo("ESCALATE");
+
+        setFact("annual_turnover", 17_000_000, true); // settled after all
+        assertThat(escalations()).isEmpty();
+        assertThat(state()).isNotEqualTo("ESCALATE");
+    }
+
+    @Test
+    void valueSaidWithLowConfidenceIsReadBackAndDoesNotCount() {
+        answerEveryQuestion(golden("01").get("facts"));
+        put("has_waste_disposal", Map.of("value", false, "confirmed", false, "confidence", 0.3, "evidenceQuote", "kooda bahar"));
+
+        assertThat(openIssue("low_confidence").get("questionToAsk").textValue()).contains("Humein yeh theek se samajh nahi aaya");
+        assertThat(nextQuestion().get("kind").textValue()).isEqualTo("confirm");
+        // The unsure "no" never counts: the condition is not marked as not met, and no new result is saved until the read-back
+        assertThat(requirement(http.getForObject(session + "/determination", JsonNode.class), "COND-REG-WASTE")
+                .get("met").textValue()).isNotEqualTo("FALSE");
+        assertThat(openIssues()).noneMatch(issue -> issue.get("check").textValue().equals("not_met"));
+        assertThat(put("has_pan", Map.of("value", true, "confirmed", false, "confidence", 1.5)).getStatusCode().value()).isEqualTo(400);
+    }
+
+    @Test
+    void guaranteeRequestIsEscalatedAndStaysOpen() {
+        UUID id = UUID.fromString(session.substring("/sessions/".length()));
+        answerEveryQuestion(golden("01").get("facts"));
+
+        assertThat(service.checkForGuaranteeRequest(id, "Turnover 8 lakh hai")).isFalse();
+        assertThat(service.checkForGuaranteeRequest(id, "Pakka approve ho jayega na? Mera PAN AAAAA0000A hai")).isTrue();
+
+        JsonNode escalation = onlyEscalation("GUARANTEE_REQUESTED");
+        assertThat(escalation.at("/facts/said").textValue()).isEqualTo("Pakka approve ho jayega na? Mera PAN [ID removed] hai");
+        assertThat(escalation.at("/facts/pathway").textValue()).isEqualTo("REGISTRATION");
+        assertThat(state()).isEqualTo("ESCALATE");
+
+        setFact("has_insect_screens", true, true); // later changes do not settle it
+        assertThat(escalations()).hasSize(1);
+    }
+
+    @Test
+    void caseOutsideTheJourneyIsEscalated() {
+        setFact("premises_location", "railway_station", true);
+
+        JsonNode escalation = onlyEscalation("OUT_OF_SCOPE");
+        assertThat(escalation.get("subject").textValue()).isEqualTo("ESC-SPECIAL-PREMISES");
+        assertThat(escalation.at("/facts/premises_location").textValue()).isEqualTo("railway_station");
+        assertThat(state()).isEqualTo("ESCALATE");
+    }
+
     @Test
     void explainsWrongRequests() {
         assertThat(http.getForEntity("/sessions/" + UUID.randomUUID(), JsonNode.class).getStatusCode().value()).isEqualTo(404);
@@ -321,7 +414,7 @@ class SessionApiTest {
                         entry.getKey().getPatternValues().iterator().next()))
                 .toList();
 
-        assertThat(built).hasSize(9).allMatch(documented::contains);
+        assertThat(built).hasSize(10).allMatch(documented::contains);
     }
 
     /** Such as "get /sessions/{}". The contract and the code may name a path parameter differently. */

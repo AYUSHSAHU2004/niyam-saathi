@@ -1,5 +1,6 @@
 package com.niyamsaathi.orchestrator.session;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -46,7 +47,13 @@ public class SessionController {
         }
     }
 
-    record Fact(@JsonProperty(required = true) JsonNode value, @JsonProperty(required = true) boolean confirmed, String reason) {
+    record Fact(@JsonProperty(required = true) JsonNode value, @JsonProperty(required = true) boolean confirmed, String reason,
+                BigDecimal confidence, String evidenceQuote) {
+        Fact {
+            if (confidence != null && (confidence.signum() < 0 || confidence.compareTo(BigDecimal.ONE) > 0)) {
+                throw new IllegalArgumentException("confidence must be from 0 to 1");
+            }
+        }
     }
 
     record UnclearFact(String said, List<JsonNode> options) {
@@ -82,7 +89,8 @@ public class SessionController {
 
     @PutMapping("/{id}/facts/{field}")
     SessionView setFact(@PathVariable UUID id, @PathVariable String field, @RequestBody Fact fact) {
-        return SessionView.of(sessions.setFact(id, field, fact.value(), fact.confirmed(), fact.reason()));
+        return SessionView.of(sessions.setFact(id, field, fact.value(), fact.confirmed(), fact.reason(), fact.confidence(),
+                fact.evidenceQuote()));
     }
 
     @GetMapping("/{id}/determination")
@@ -94,6 +102,11 @@ public class SessionController {
     @PostMapping("/{id}/facts/{field}/unclear")
     SessionView recordUnclear(@PathVariable UUID id, @PathVariable String field, @RequestBody UnclearFact request) {
         return SessionView.of(sessions.recordUnclear(id, field, request.said(), request.options()));
+    }
+
+    @GetMapping("/{id}/escalations")
+    List<EscalationRepository.Stored> escalations(@PathVariable UUID id) {
+        return sessions.escalations(id);
     }
 
     @GetMapping("/{id}/issues")

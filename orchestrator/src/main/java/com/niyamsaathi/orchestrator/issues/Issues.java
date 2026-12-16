@@ -21,6 +21,7 @@ import com.niyamsaathi.orchestrator.rules.Truth;
  * <li>conflict: sources disagree about a needed fact, such as what the user said and what a document shows</li>
  * <li>unclear (ambiguous): a statement that could mean more than one value, such as an unclear business category</li>
  * <li>near_threshold (ambiguous): an unconfirmed number close to a limit in rules.yaml, so it is checked once more</li>
+ * <li>low_confidence (ambiguous): an unconfirmed value that speech or document extraction was not sure of</li>
  * <li>not_met: an applicable condition that is not met</li>
  * </ul>
  */
@@ -29,9 +30,8 @@ public final class Issues {
     private Issues() {
     }
 
-    /** @param margin how close counts as near a limit, as a share of the limit. Our own setting, not from the corpus. */
     public static List<Issue> current(RuleBook ruleBook, Profile profile, Determination determination, Language language,
-                                      double margin) {
+                                      Checks checks) {
         var issues = new ArrayList<Issue>();
         profile.unclear().forEach((field, statement) -> issues.add(new Issue("ambiguous", "unclear", List.of(field),
                 Texts.unclear(ruleBook.field(field), statement, language))));
@@ -46,8 +46,15 @@ public final class Issues {
                 case MISSING -> issues.add(new Issue("missing", "missing", List.of(name), field.question().get(language.code())));
                 case CONFLICTING -> issues.add(new Issue("conflict", "conflict", List.of(name),
                         Texts.conflict(field, known.claims(), language)));
-                case PROVIDED -> nearestLimit(ruleBook, name, known.value(), margin).ifPresent(limit -> issues.add(new Issue(
-                        "ambiguous", "near_threshold", List.of(name), Texts.nearThreshold(field, known.value(), limit, language))));
+                case PROVIDED -> {
+                    if (Profile.isUnsure(known, checks.minConfidence())) {
+                        issues.add(new Issue("ambiguous", "low_confidence", List.of(name), Texts.unsure(field, known.value(), language)));
+                    } else {
+                        nearestLimit(ruleBook, name, known.value(), checks.nearThresholdMargin()).ifPresent(limit -> issues.add(
+                                new Issue("ambiguous", "near_threshold", List.of(name),
+                                        Texts.nearThreshold(field, known.value(), limit, language))));
+                    }
+                }
                 case VERIFIED -> { } // the rules use it, so it is never open
             }
         }

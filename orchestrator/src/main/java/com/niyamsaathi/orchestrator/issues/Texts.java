@@ -76,6 +76,15 @@ final class Texts {
         return ReadBack.text(field, value, language, warning);
     }
 
+    /** The usual read-back, saying that we did not understand it clearly. */
+    static String unsure(Field field, Object value, Language language) {
+        String note = switch (language) {
+            case HI -> "हमें यह ठीक से समझ नहीं आया, इसलिए दोबारा पूछ रहे हैं।";
+            case HINGLISH -> "Humein yeh theek se samajh nahi aaya, isliye dobara poochh rahe hain.";
+        };
+        return ReadBack.text(field, value, language, note);
+    }
+
     private static String capitalised(String text) {
         return text.isEmpty() ? text : Character.toUpperCase(text.charAt(0)) + text.substring(1);
     }

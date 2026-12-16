@@ -5,7 +5,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -28,6 +30,9 @@ class IssueRepository {
     /** As in docs/api/orchestrator.yaml. */
     record Stored(String type, String check, List<String> fields, String questionToAsk, int timesAsked) {
     }
+
+    /** Checks whose issue stays open until an answer settles it. Asking twice without success escalates (Hard rule 7). */
+    private static final String[] SETTLED_BY_ANSWERS = {"conflict", "unclear", "low_confidence"};
 
     private final JdbcClient database;
     private final ObjectMapper json;
@@ -72,13 +77,41 @@ class IssueRepository {
         return ruleBook.read(field, option);
     }
 
-    /** Replaces any open unclear statement about this field. Its question is filled in by the next sync. */
+    /**
+     * Replaces any open unclear statement about this field. Its question is filled in by the next sync. Another unclear
+     * answer to an unclear statement counts as one more ask.
+     */
     void addUnclear(UUID session, String field, Profile.Unclear statement) {
+        int asked = database.sql("""
+                SELECT coalesce(max(times_asked) + 1, 0) FROM issue
+                WHERE session_id = ? AND "check" = 'unclear' AND fields = ?::text[] AND resolved_at IS NULL""")
+                .params(session, new String[] {field}).query(Integer.class).single();
         settleUnclear(session, field);
         database.sql("""
-                INSERT INTO issue (session_id, type, "check", fields, details)
-                VALUES (?, 'ambiguous', 'unclear', ?::text[], ?::jsonb)""")
-                .params(session, new String[] {field}, write(statement)).update();
+                INSERT INTO issue (session_id, type, "check", fields, details, times_asked)
+                VALUES (?, 'ambiguous', 'unclear', ?::text[], ?::jsonb, ?)""")
+                .params(session, new String[] {field}, write(statement), asked).update();
+    }
+
+    /** For each field, how many answers have left its conflict, unclear or low-confidence issue open. */
+    Map<String, Integer> asked(UUID session) {
+        var asked = new HashMap<String, Integer>();
+        database.sql("""
+                SELECT fields[1] AS field, max(times_asked) AS asked FROM issue
+                WHERE session_id = ? AND resolved_at IS NULL AND "check" = ANY (?::text[]) GROUP BY fields[1]""")
+                .params(session, SETTLED_BY_ANSWERS)
+                .query(row -> {
+                    asked.put(row.getString("field"), row.getInt("asked"));
+                });
+        return asked;
+    }
+
+    /** Fields with an open issue that an answer about them may settle. */
+    Set<String> settledByAnswers(UUID session) {
+        var fields = new HashSet<String>();
+        open(session).stream().filter(issue -> Set.of(SETTLED_BY_ANSWERS).contains(issue.check()))
+                .forEach(issue -> fields.addAll(issue.fields()));
+        return fields;
     }
 
     void settleUnclear(UUID session, String field) {
@@ -88,15 +121,20 @@ class IssueRepository {
                 .params(session, new String[] {field}).update();
     }
 
-    /** Opens issues that are new, updates the words of the others, and settles those that are gone. */
-    void sync(UUID session, List<Issue> current) {
+    /**
+     * Opens issues that are new, updates the words of the others, and settles those that are gone.
+     *
+     * @param answered fields the user just answered about. An issue about one of them that is still open was asked once more.
+     */
+    void sync(UUID session, List<Issue> current, Set<String> answered) {
         var stillOpen = new ArrayList<String>();
         for (Issue issue : current) {
             String[] fields = issue.fields().toArray(String[]::new);
+            boolean askedAgain = Set.of(SETTLED_BY_ANSWERS).contains(issue.check()) && answered.containsAll(issue.fields());
             int updated = database.sql("""
-                    UPDATE issue SET question_to_ask = ?
+                    UPDATE issue SET question_to_ask = ?, times_asked = times_asked + ?
                     WHERE session_id = ? AND "check" = ? AND fields = ?::text[] AND resolved_at IS NULL""")
-                    .params(issue.questionToAsk(), session, issue.check(), fields).update();
+                    .params(issue.questionToAsk(), askedAgain ? 1 : 0, session, issue.check(), fields).update();
             if (updated == 0) {
                 database.sql("""
                         INSERT INTO issue (session_id, type, "check", fields, question_to_ask)

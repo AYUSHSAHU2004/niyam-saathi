@@ -8,7 +8,7 @@ info:
     Pathways and requirement statuses come only from the rules engine (Hard rule 2). Nothing is ever submitted to an
     authority, and every mock output is marked "MOCK — NOT SUBMITTED" (Hard rule 4).
 
-    `x-phase` is the phase that builds an endpoint. Endpoints up to Phase 8 exist. Later phases may refine their
+    `x-phase` is the phase that builds an endpoint. Endpoints up to Phase 9 exist. Later phases may refine their
     endpoints, and must change this file first.
 servers:
   - url: http://localhost:8080
@@ -127,6 +127,14 @@ paths:
                 value: {description: "Boolean, number, text or list, as fields.yaml says"}
                 confirmed: {type: boolean, description: "True when the user agreed to the value that was read back"}
                 reason: {type: string, description: Why the value changed. ID numbers are masked.}
+                confidence:
+                  type: number
+                  minimum: 0
+                  maximum: 1
+                  description: >-
+                    How sure speech or document extraction is (Phase 11 and 13). Below 0.6 the value does not count
+                    until the user confirms it.
+                evidenceQuote: {type: string, description: "The exact words that state the value. ID numbers are masked."}
       responses:
         "200":
           description: Updated session
@@ -232,10 +240,13 @@ paths:
     get:
       operationId: listEscalations
       summary: Questions that only the authority can settle
+      description: |
+        The triggers of Hard rule 7. An escalation stays open while its cause lasts. A request for an approval guarantee
+        stays open for good.
       x-phase: 9
       responses:
         "200":
-          description: Escalations
+          description: Open escalations, oldest first
           content:
             application/json:
               schema:
@@ -549,8 +560,8 @@ components:
         type: {type: string, enum: [missing, conflict, ambiguous, not_met]}
         check:
           type: string
-          enum: [missing, conflict, unclear, near_threshold, not_met]
-          description: The check that found it. unclear and near_threshold are both ambiguous.
+          enum: [missing, conflict, unclear, near_threshold, low_confidence, not_met]
+          description: The check that found it. unclear, near_threshold and low_confidence are all ambiguous.
         fields:
           type: array
           items: {type: string}
@@ -559,14 +570,20 @@ components:
 
     Escalation:
       type: object
-      required: [reason, facts, citations, questionForAuthority]
+      required: [reason, subject, facts, citations, questionForAuthority]
       properties:
         reason: {$ref: "#/components/schemas/EscalationReason"}
-        facts: {type: object, additionalProperties: true}
+        subject:
+          type: ["string", "null"]
+          description: The rule or field it is about. Null for a guarantee request.
+        facts:
+          type: object
+          description: The facts that matter, with null for one that is not known
+          additionalProperties: true
         citations:
           type: array
           items: {$ref: "#/components/schemas/Citation"}
-        questionForAuthority: {type: ["string", "null"]}
+        questionForAuthority: {type: string, description: In English, like the decision pack}
 
     EscalationReason:
       type: string

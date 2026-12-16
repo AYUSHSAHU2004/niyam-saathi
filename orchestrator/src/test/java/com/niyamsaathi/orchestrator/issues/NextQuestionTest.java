@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.niyamsaathi.orchestrator.determination.Engine;
 import com.niyamsaathi.orchestrator.profile.Claim;
@@ -30,8 +31,8 @@ class NextQuestionTest {
 
     static Question next(Profile profile, Language language) {
         var determination = Engine.determine(RULES, profile.usableFacts(RULES));
-        var issues = Issues.current(RULES, profile, determination, language, 0.10);
-        return NextQuestion.of(RULES, profile, determination, issues, language).orElseThrow();
+        var issues = Issues.current(RULES, profile, determination, language, Checks.DEFAULT);
+        return NextQuestion.of(RULES, profile, determination, issues, language, Set.of()).orElseThrow();
     }
 
     @Test

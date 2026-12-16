@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Phase 8. Sessions, profile tracking, the next question, the rules engine and the issue checks work with typed input. The phases in `CLAUDE.md` build the rest.
+Status: Phase 9. Sessions, profile tracking, the next question, the rules engine, the issue checks and escalation work with typed input. The phases in `CLAUDE.md` build the rest.
 
 ## Components
 
@@ -136,6 +136,24 @@ in the session's language, and keeps its row (and so its count of asks) while it
 The 10% is our own setting (`checks.near-threshold-margin`), not from the official material. The project owner accepted it on 2026-12-15. Addresses on documents are compared
 in `issues/Addresses.java`: a clear answer becomes the documents' value for `premises_address_matches_id`, and an unclear one is
 asked about. Phase 13 passes it the addresses.
+
+## Escalation
+
+The triggers of Hard rule 7. Each escalation has its reason, the facts, the citations and one exact question for the authority,
+in English like the decision pack. It stays open while its cause lasts.
+
+| Reason | When |
+|---|---|
+| `OUT_OF_SCOPE` | An escalate rule applies, such as railway premises or an existing licence |
+| `RULE_UNRESOLVED` | A rule applies, but the official material does not settle it. The question comes from `rules.yaml`. |
+| `STILL_OPEN_AFTER_TWO_ASKS` | A conflict or an unclear answer is still open after two answers |
+| `LOW_CONFIDENCE` | An unconfirmed value read with confidence below 0.6 is still not confirmed after two answers |
+| `GUARANTEE_REQUESTED` | The user asks for a promise of approval. A fixed list of Hindi, Hinglish and English words finds it, and it stays open for good. |
+
+An ask is counted when the user answers and the issue stays open, so showing a question twice does not count. A value below
+0.6 confidence does not count for the rules until it is confirmed. Both 2 and 0.6 are our own settings (`checks.min-confidence`),
+not from the official material. An escalated fact is not asked a third time, and the session moves to `ESCALATE` once nothing else
+can be asked.
 
 **The next question** is the open fact that most undecided rules depend on. If an issue is open about it, the issue gives the words. Only rules that can still change the result
 count, and a tie follows the order of `fields.yaml`. The steps follow `rules.yaml`: first whether the case belongs to this journey, then

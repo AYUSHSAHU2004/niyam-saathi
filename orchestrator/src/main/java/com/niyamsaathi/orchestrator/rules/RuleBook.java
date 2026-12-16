@@ -65,7 +65,8 @@ public record RuleBook(List<String> pathwayOrder, List<Rule> rules, Map<String, 
                 .toList();
         return new Rule((String) yaml.get("id"), Rule.Type.valueOf(((String) yaml.get("type")).toUpperCase()),
                 ((String) yaml.get("description")).strip(), Condition.parse(yaml.get("condition")), outcome.get("status"),
-                outcome.get("pathway"), yaml.containsKey("metWhen") ? Condition.parse(yaml.get("metWhen")) : null, citations);
+                outcome.get("pathway"), yaml.containsKey("metWhen") ? Condition.parse(yaml.get("metWhen")) : null, citations,
+                (String) yaml.get("questionForAuthority"));
     }
 
     private static Map<String, Object> yaml(Path file) {

@@ -22,3 +22,6 @@ checks:
   # An unconfirmed number this close to a limit in rules.yaml, as a share of the limit, is checked once more when it is
   # read back. This is our own setting, not from the official material.
   near-threshold-margin: 0.10
+  # An unconfirmed value that speech or document extraction gives with a lower confidence does not count until the user
+  # confirms it. Asked twice without success, it is escalated. Our own setting, not from the official material.
+  min-confidence: 0.6

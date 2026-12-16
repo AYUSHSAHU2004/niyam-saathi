@@ -1,17 +1,24 @@
 package com.niyamsaathi.orchestrator.session;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.niyamsaathi.orchestrator.determination.Determination;
 import com.niyamsaathi.orchestrator.determination.Diff;
 import com.niyamsaathi.orchestrator.determination.Engine;
+import com.niyamsaathi.orchestrator.escalation.Escalation;
+import com.niyamsaathi.orchestrator.escalation.Escalations;
+import com.niyamsaathi.orchestrator.escalation.GuaranteeRequest;
 import com.niyamsaathi.orchestrator.issues.Addresses;
+import com.niyamsaathi.orchestrator.issues.Checks;
 import com.niyamsaathi.orchestrator.issues.Issue;
 import com.niyamsaathi.orchestrator.issues.Issues;
 import com.niyamsaathi.orchestrator.issues.NextQuestion;
@@ -37,16 +44,20 @@ public class SessionService {
     private final SessionRepository sessions;
     private final DeterminationRepository determinations;
     private final IssueRepository issues;
+    private final EscalationRepository escalations;
     private final RuleBook ruleBook;
-    private final double nearThresholdMargin;
+    private final Checks checks;
 
-    SessionService(SessionRepository sessions, DeterminationRepository determinations, IssueRepository issues, RuleBook ruleBook,
-                   @Value("${checks.near-threshold-margin}") double nearThresholdMargin) {
+    SessionService(SessionRepository sessions, DeterminationRepository determinations, IssueRepository issues,
+                   EscalationRepository escalations, RuleBook ruleBook,
+                   @Value("${checks.near-threshold-margin}") double nearThresholdMargin,
+                   @Value("${checks.min-confidence}") double minConfidence) {
         this.sessions = sessions;
         this.determinations = determinations;
         this.issues = issues;
+        this.escalations = escalations;
         this.ruleBook = ruleBook;
-        this.nearThresholdMargin = nearThresholdMargin;
+        this.checks = new Checks(nearThresholdMargin, minConfidence);
     }
 
     @Transactional(readOnly = true)
@@ -61,6 +72,12 @@ public class SessionService {
         return issues.open(id);
     }
 
+    @Transactional(readOnly = true)
+    public List<EscalationRepository.Stored> escalations(UUID id) {
+        sessions.get(id);
+        return escalations.open(id);
+    }
+
     public Session create(Language language) {
         return sessions.get(sessions.create(language));
     }
@@ -70,12 +87,13 @@ public class SessionService {
         return sessions.get(id);
     }
 
+    /** Never a fact that was escalated after two asks: it is not asked a third time. */
     @Transactional(readOnly = true)
     public Optional<Question> nextQuestion(UUID id) {
         Session session = sessions.get(id);
-        Determination determination = Engine.determine(ruleBook, session.profile().usableFacts(ruleBook));
-        return NextQuestion.of(ruleBook, session.profile(), determination, currentIssues(session, determination),
-                session.language());
+        Determination determination = determine(session.profile());
+        var current = Issues.current(ruleBook, session.profile(), determination, session.language(), checks);
+        return NextQuestion.of(ruleBook, session.profile(), determination, current, session.language(), escalatedFields(id));
     }
 
     /** Fills in the profile from an organizer's file. One value that does not fit rejects the whole file. */
@@ -85,9 +103,16 @@ public class SessionService {
         return record(id, claims, "Organizer profile uploaded");
     }
 
-    /** Records what the user typed, or a value that the user agreed to when it was read back. */
-    public Session setFact(UUID id, String name, JsonNode value, boolean confirmed, String reason) {
-        var claim = Claim.of(ruleBook.read(name, value), confirmed ? FactSource.USER_CONFIRMED : FactSource.SPEECH);
+    /**
+     * Records what the user typed or said, or a value that the user agreed to when it was read back.
+     *
+     * @param confidence    from speech extraction (Phase 11), or null
+     * @param evidenceQuote the words that state the value, or null
+     */
+    public Session setFact(UUID id, String name, JsonNode value, boolean confirmed, String reason, BigDecimal confidence,
+                           String evidenceQuote) {
+        var claim = new Claim(ruleBook.read(name, value), confirmed ? FactSource.USER_CONFIRMED : FactSource.SPEECH, confidence,
+                evidenceQuote == null ? null : IdMask.mask(evidenceQuote));
         String why = reason == null || reason.isBlank() ? confirmed ? "Confirmed by the user" : "Stated by the user" : reason;
         return record(id, Map.of(name, claim), why);
     }
@@ -122,29 +147,52 @@ public class SessionService {
         };
     }
 
+    /**
+     * Checks what the user said for a request to guarantee approval. If there is one, it is escalated and never promised
+     * (Hard rules 4 and 7). Phase 11 calls this for every message.
+     *
+     * @return true if the words asked for a guarantee
+     */
+    public boolean checkForGuaranteeRequest(UUID id, String said) {
+        if (!GuaranteeRequest.isAsking(said)) {
+            return false;
+        }
+        Session session = sessions.getForUpdate(id);
+        escalations.add(id, GuaranteeRequest.escalation(IdMask.mask(said), determine(session.profile())));
+        refresh(session, session.profile(), false, Set.of());
+        return true;
+    }
+
     private Session recordUnclear(UUID id, String name, Profile.Unclear statement) {
         Session session = sessions.getForUpdate(id);
-        issues.addUnclear(id, name, statement);
-        determine(session, sessions.get(id).profile(), true);
+        issues.addUnclear(id, name, statement); // counts an unclear answer to an unclear statement as one more ask
+        refresh(session, sessions.get(id).profile(), true, Set.of());
         return sessions.get(id);
     }
 
     private Session record(UUID id, Map<String, Claim> claims, String reason) {
         Session session = sessions.getForUpdate(id);
+        var awaitingAnswer = issues.settledByAnswers(id);
+        var answered = new HashSet<String>();
         boolean changed = false;
         boolean onlyAwaitingConfirmation = true;
         for (var entry : claims.entrySet()) {
             String name = entry.getKey();
+            if (awaitingAnswer.contains(name)) {
+                answered.add(name);
+                changed = true; // even the same answer again counts as asked once more
+            }
             if (session.profile().unclear().containsKey(name)) {
                 issues.settleUnclear(id, name); // a value for the field settles what was unclear about it
-                changed = true;
                 onlyAwaitingConfirmation = false;
             }
             ProfileField before = session.profile().field(name);
             ProfileField after = before.accept(entry.getValue());
             if (after != before) {
                 changed = true;
-                onlyAwaitingConfirmation &= ruleBook.field(name).critical() && after.status() == FieldStatus.PROVIDED;
+                boolean waitsForReadBack = after.status() == FieldStatus.PROVIDED
+                        && (ruleBook.field(name).critical() || Profile.isUnsure(after, checks.minConfidence()));
+                onlyAwaitingConfirmation &= waitsForReadBack;
                 sessions.saveField(id, name, after);
                 boolean conflict = after.status() == FieldStatus.CONFLICTING;
                 sessions.addHistory(id, name, before.value(), entry.getValue().value(),
@@ -152,45 +200,61 @@ public class SessionService {
             }
         }
         if (changed) {
-            determine(session, sessions.get(id).profile(), !onlyAwaitingConfirmation);
+            refresh(session, sessions.get(id).profile(), !onlyAwaitingConfirmation, answered);
         }
         return sessions.get(id);
     }
 
+    private Determination determine(Profile profile) {
+        return Engine.determine(ruleBook, profile.usableFacts(ruleBook, checks.minConfidence()));
+    }
+
     /**
-     * Something changed: run the rules again, save the result if it is new, update the open issues, and move the session on.
+     * Something changed: run the rules again, save the result if it is new, update issues and escalations, and move the
+     * session on.
      *
-     * @param save false while the only change is a critical value that waits to be read back. It counts for nothing until
-     *             then, and saving that would hide the real change, such as "from Registration to State licence".
+     * @param save     false while the only change is a value that waits to be read back. It counts for nothing until then,
+     *                 and saving that would hide the real change, such as "from Registration to State licence".
+     * @param answered fields the user just answered about, to count asks
      */
-    private void determine(Session before, Profile after, boolean save) {
-        Determination current = Engine.determine(ruleBook, after.usableFacts(ruleBook));
+    private void refresh(Session before, Profile after, boolean save, Set<String> answered) {
+        UUID id = before.id();
+        Determination current = determine(after);
         if (save) {
-            var previous = determinations.latestResult(before.id());
+            var previous = determinations.latestResult(id);
             if (previous.isEmpty()) {
-                determinations.save(before.id(), current, null);
+                determinations.save(id, current, null);
             } else if (!Diff.same(previous.get(), current)) {
-                determinations.save(before.id(), current, Diff.describe(ruleBook, previous.get(), current));
+                determinations.save(id, current, Diff.describe(ruleBook, previous.get(), current));
             }
         }
-        issues.sync(before.id(), Issues.current(ruleBook, after, current, before.language(), nearThresholdMargin));
+        List<Issue> openIssues = Issues.current(ruleBook, after, current, before.language(), checks);
+        issues.sync(id, openIssues, answered);
+        List<Escalation> triggered = Escalations.current(ruleBook, after, current, issues.asked(id), checks.minConfidence());
+        escalations.sync(id, triggered);
 
-        Session.State next = nextState(current);
+        Session.State next = nextState(current, escalatedFields(id), !escalations.open(id).isEmpty());
         if (next != before.state()) {
-            sessions.changeState(before.id(), before.state(), next);
+            sessions.changeState(id, before.state(), next);
         }
     }
 
-    private List<Issue> currentIssues(Session session, Determination determination) {
-        return Issues.current(ruleBook, session.profile(), determination, session.language(), nearThresholdMargin);
+    private Set<String> escalatedFields(UUID id) {
+        var fields = new HashSet<String>();
+        escalations.open(id).stream().map(EscalationRepository.Stored::subject)
+                .filter(subject -> subject != null && ruleBook.fields().containsKey(subject)).forEach(fields::add);
+        return fields;
     }
 
-    /** DETERMINE happens inside this request. DRAFT and PACK come with the outputs in Phases 16 and 17. */
-    private static Session.State nextState(Determination determination) {
-        if (!determination.openFields().isEmpty()) {
+    /**
+     * CLARIFY while something can still be asked, then ESCALATE if anything is escalated, else CHECKLIST once there is a
+     * pathway. DETERMINE happens inside each request. DRAFT and PACK come with the outputs in Phases 16 and 17.
+     */
+    private static Session.State nextState(Determination determination, Set<String> escalatedFields, boolean anyEscalation) {
+        if (determination.openFields().stream().anyMatch(field -> !escalatedFields.contains(field))) {
             return Session.State.CLARIFY;
         }
-        if (determination.needsAuthority()) {
+        if (anyEscalation) {
             return Session.State.ESCALATE;
         }
         return determination.pathway() != null ? Session.State.CHECKLIST : Session.State.CLARIFY;
