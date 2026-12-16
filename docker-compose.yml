@@ -18,7 +18,19 @@ services:
       retries: 20
 
   ai-service:
-    build: ./ai-service
+    build:
+      context: ./ai-service
+      additional_contexts:
+        corpus: ./corpus
+    environment:
+      DATABASE_URL: postgresql://niyam:${POSTGRES_PASSWORD:-niyam_local_only}@postgres:5432/niyam_saathi
+      # fastembed downloads a small multilingual model on first start. hashing needs no download.
+      EMBEDDER: ${EMBEDDER:-fastembed}
+    volumes:
+      - models:/models
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
       - "127.0.0.1:${AI_SERVICE_PORT:-8000}:8000"
     healthcheck:
@@ -61,3 +73,4 @@ services:
 
 volumes:
   postgres-data:
+  models:

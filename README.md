@@ -3,7 +3,7 @@
 A voice-first guide that helps a fictional Indian food business find the right FSSAI pathway: basic registration, state
 licence or central licence. It never submits anything, and it never claims approval.
 
-Status: Phase 9 of 21. The API tracks the facts of a business, finds conflicts and unclear answers, picks the next question, runs the rules engine after every change, and escalates what it must not guess. The conversation page is not built yet.
+Status: Phase 10 of 21. The API tracks the facts of a business, finds conflicts and unclear answers, picks the next question, runs the rules engine after every change, and escalates what it must not guess. The AI service searches the official material for citations. The conversation page is not built yet.
 
 ## Run it
 
@@ -28,7 +28,8 @@ To change a port, copy `.env.example` to `.env`.
 |---|---|---|
 | Corpus, rules, fixtures and contracts | project folder, Python 3.11 | `pip install -r corpus/requirements.txt -r rules/requirements.txt -r docs/api/requirements.txt`, then `pytest corpus rules fixtures docs` |
 | Orchestrator | `orchestrator`, Java 21 or newer, Docker running | `./mvnw verify` |
-| AI service | `ai-service`, Python 3.11 | `pip install -r requirements-dev.txt`, then `python -m pytest` |
+| AI service | `ai-service`, Python 3.11, PostgreSQL running | `pip install -r requirements-dev.txt`, then `TEST_DATABASE_URL=postgresql://niyam:niyam_local_only@localhost:5433/niyam_saathi python -m pytest` |
+| Retrieval recall@5 | project folder, PostgreSQL running | `DATABASE_URL=postgresql://niyam:niyam_local_only@localhost:5433/niyam_saathi python eval/retrieval_eval.py` |
 | Frontend | `frontend`, Node 24 | `npm ci`, then `npm test` and `npm run build` |
 
 ## Read more

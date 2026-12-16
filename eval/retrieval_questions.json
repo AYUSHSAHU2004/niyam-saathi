@@ -1,0 +1,365 @@
+{
+  "about": "Retrieval questions for Phase 10. A question is answered when a passage from the expected file and page is in the top 5. Each expected passage is a citation in rules/rules.yaml. Written for development only.",
+  "questions": [
+    {
+      "id": "q01",
+      "language": "en",
+      "question": "What is the turnover limit for basic FSSAI registration?",
+      "expected": {
+        "file": "order-2026-03-13-turnover-threshold.pdf",
+        "page": 1,
+        "clause": "Paragraph 3",
+        "quote": "Turnover up to Rs. 1.5 crore"
+      },
+      "fromRule": "PATH-REGISTRATION-TURNOVER"
+    },
+    {
+      "id": "q02",
+      "language": "en",
+      "question": "Which licence is needed when the yearly turnover is above 50 crore?",
+      "expected": {
+        "file": "order-2026-03-13-turnover-threshold.pdf",
+        "page": 1,
+        "clause": "Paragraph 3",
+        "quote": "Turnover above 50 Cr"
+      },
+      "fromRule": "PATH-CENTRAL-TURNOVER"
+    },
+    {
+      "id": "q03",
+      "language": "en",
+      "question": "Do grain or flour milling units need a state licence whatever their turnover?",
+      "expected": {
+        "file": "faq-2022-12-21-licensing.pdf",
+        "page": 2,
+        "clause": "Q13",
+        "quote": "These milling units are exclusively covered under the State License irrespective of their production capacity"
+      },
+      "fromRule": "PATH-STATE-GRAIN-MILLING"
+    },
+    {
+      "id": "q04",
+      "language": "en",
+      "question": "Does a business that sells on its own e-commerce website need a central licence?",
+      "expected": {
+        "file": "faq-2022-12-21-licensing.pdf",
+        "page": 11,
+        "clause": "Q80",
+        "quote": "FBOs selling their products through their own e-Commerce platform are required to obtain FSSAI License under e-Commerce category also"
+      },
+      "fromRule": "PATH-CENTRAL-OWN-PLATFORM"
+    },
+    {
+      "id": "q05",
+      "language": "en",
+      "question": "Which licence does a food business with premises in more than one state need?",
+      "expected": {
+        "file": "faq-2022-12-21-licensing.pdf",
+        "page": 5,
+        "clause": "Q31",
+        "quote": "he is required to obtain a Central License for his Registered Office or Head Office in addition to the license/registration for each unit/premise"
+      },
+      "fromRule": "PATH-CENTRAL-MULTI-STATE-PREMISES"
+    },
+    {
+      "id": "q06",
+      "language": "en",
+      "question": "Who issues FSSAI licences for food stalls at railway stations?",
+      "expected": {
+        "file": "faq-2022-12-21-licensing.pdf",
+        "page": 2,
+        "clause": "Q9 and Q10",
+        "quote": "Who will issue licenses to food business operators under railway premises?"
+      },
+      "fromRule": "ESC-SPECIAL-PREMISES"
+    },
+    {
+      "id": "q07",
+      "language": "en",
+      "question": "Is PAN mandatory when applying for a new licence?",
+      "expected": {
+        "file": "order-2024-11-13-pan.pdf",
+        "page": 1,
+        "clause": "Paragraph 1",
+        "quote": "capturing of PAN has been made mandatory for applying new License"
+      },
+      "fromRule": "DOC-REG-PAN"
+    },
+    {
+      "id": "q08",
+      "language": "en",
+      "question": "How old can a utility bill be when it is used as proof of the premises?",
+      "expected": {
+        "file": "advisory-2024-04-12-proof-of-premises.pdf",
+        "page": 1,
+        "clause": "List, item v",
+        "quote": "Bills should not be older than 3 months on the date of license application"
+      },
+      "fromRule": "DOC-LIC-PREMISES-PROOF"
+    },
+    {
+      "id": "q09",
+      "language": "en",
+      "question": "Can an office in a shared workspace be used for an FSSAI licence?",
+      "expected": {
+        "file": "advisory-2024-04-12-shared-workspaces.pdf",
+        "page": 1,
+        "clause": "Paragraph 2",
+        "quote": "where activities are limited to office-related functions or record-keeping tasks and not for any storage of food items"
+      },
+      "fromRule": "DOC-LIC-SHARED-WORKSPACE"
+    },
+    {
+      "id": "q10",
+      "language": "en",
+      "question": "Can municipal water bills be given instead of a water test report?",
+      "expected": {
+        "file": "faq-2022-12-21-licensing.pdf",
+        "page": 18,
+        "clause": "Q121",
+        "quote": "can enclose water supply bills for commercial use in place of the Water Test Report"
+      },
+      "fromRule": "DOC-LIC-WATER-BILL"
+    },
+    {
+      "id": "q11",
+      "language": "en",
+      "question": "Does an edible oil manufacturer need its own testing laboratory?",
+      "expected": {
+        "file": "faq-2022-12-21-licensing.pdf",
+        "page": 7,
+        "clause": "Q49",
+        "quote": "FBOs involved in manufacturing/processing of Oils shall have an in-house laboratory facility for analytical testing of products"
+      },
+      "fromRule": "COND-LIC-OIL-LABORATORY"
+    },
+    {
+      "id": "q12",
+      "language": "en",
+      "question": "Must a packaged drinking water maker upload a BIS licence?",
+      "expected": {
+        "file": "faq-2022-12-21-licensing.pdf",
+        "page": 15,
+        "clause": "Q100",
+        "quote": "FBO has to mandatorily upload a copy of BIS license or copy of the letter indicating recording of application for BIS license"
+      },
+      "fromRule": "DOC-LIC-BIS"
+    },
+    {
+      "id": "q13",
+      "language": "hinglish",
+      "question": "Mera turnover 1.2 crore hai, kya mujhe sirf registration chahiye?",
+      "expected": {
+        "file": "order-2026-03-13-turnover-threshold.pdf",
+        "page": 1,
+        "clause": "Paragraph 3",
+        "quote": "Turnover up to Rs. 1.5 crore"
+      },
+      "fromRule": "PATH-REGISTRATION-TURNOVER"
+    },
+    {
+      "id": "q14",
+      "language": "hinglish",
+      "question": "Kya caterer ko state licence lena padta hai?",
+      "expected": {
+        "file": "foscos-2026-04-02-kob-eligibility.pdf",
+        "page": 7,
+        "clause": "Caterer",
+        "quote": "Annual Turnover up to 50 Cr State License"
+      },
+      "fromRule": "PATH-STATE-CATERER"
+    },
+    {
+      "id": "q15",
+      "language": "hinglish",
+      "question": "Health supplement banane ke liye kaunsa licence chahiye?",
+      "expected": {
+        "file": "foscos-2026-04-02-kob-eligibility.pdf",
+        "page": 3,
+        "clause": "Proprietary Food, Health Supplements, Non-specified food and Ayurveda aahara",
+        "quote": "No restriction on turnover threshold Central License"
+      },
+      "fromRule": "PATH-CENTRAL-SPECIAL-PRODUCTS"
+    },
+    {
+      "id": "q16",
+      "language": "hinglish",
+      "question": "Importer ke liye kaunsa licence lagta hai?",
+      "expected": {
+        "file": "foscos-2026-04-02-kob-eligibility.pdf",
+        "page": 6,
+        "clause": "Importer and Trader/Merchant - Exporter",
+        "quote": "Trader/Merchant - Exporter No restriction on turnover threshold Central License"
+      },
+      "fromRule": "PATH-CENTRAL-IMPORT-EXPORT"
+    },
+    {
+      "id": "q17",
+      "language": "hinglish",
+      "question": "Pehle se FSSAI licence hai, product category badalni hai to kya karna hoga?",
+      "expected": {
+        "file": "regulations-compendium-2021-08-04.pdf",
+        "page": 8,
+        "clause": "Regulation 2.1.9(1)",
+        "quote": "shall inform the relevant Authority of any modifications or additions or changes in product category, layout, expansion, closure"
+      },
+      "fromRule": "ESC-EXISTING-LICENCE"
+    },
+    {
+      "id": "q18",
+      "language": "hinglish",
+      "question": "Registration ke liye business address proof kab dena padta hai?",
+      "expected": {
+        "file": "foscos-registration-documents.pdf",
+        "page": 1,
+        "clause": "Item 3",
+        "quote": "if address is other than as mentioned in Photo ID Card"
+      },
+      "fromRule": "DOC-REG-ADDRESS-PROOF"
+    },
+    {
+      "id": "q19",
+      "language": "hinglish",
+      "question": "PAN nahi hai to kya declaration dena hoga?",
+      "expected": {
+        "file": "order-2024-11-13-pan.pdf",
+        "page": 1,
+        "clause": "Paragraph 2",
+        "quote": "a declaration is required to be given for non-possession of PAN"
+      },
+      "fromRule": "DOC-REG-NO-PAN"
+    },
+    {
+      "id": "q20",
+      "language": "hinglish",
+      "question": "Partnership firm ko licence ke liye partnership deed dena hoga kya?",
+      "expected": {
+        "file": "order-2021-03-19-kob-documents.pdf",
+        "page": 2,
+        "clause": "List A1, item 4",
+        "quote": "Partnership Deed/Self Declaration for Proprietorship/Memorandum & Articles of Association"
+      },
+      "fromRule": "DOC-LIC-PARTNERSHIP"
+    },
+    {
+      "id": "q21",
+      "language": "hinglish",
+      "question": "Borewell ka paani use karte hain, kya groundwater ke liye NOC chahiye?",
+      "expected": {
+        "file": "faq-2022-12-21-licensing.pdf",
+        "page": 12,
+        "clause": "Q86",
+        "quote": "If an FBO is extracting groundwater (located in over-exploited areas)"
+      },
+      "fromRule": "DOC-LIC-GROUNDWATER-NOC"
+    },
+    {
+      "id": "q22",
+      "language": "hinglish",
+      "question": "Relabeller ko manufacturer ka NOC upload karna padta hai kya?",
+      "expected": {
+        "file": "order-2021-03-19-kob-documents.pdf",
+        "page": 3,
+        "clause": "List B2, Relabellers and Repackers",
+        "quote": "Relabellers shall upload NOC from Manufacturers against"
+      },
+      "fromRule": "DOC-LIC-RELABELLER-NOC"
+    },
+    {
+      "id": "q23",
+      "language": "hinglish",
+      "question": "Dairy unit ke liye milk ka procurement plan chahiye kya?",
+      "expected": {
+        "file": "order-2021-03-19-kob-documents.pdf",
+        "page": 3,
+        "clause": "List B2, Dairy Processing",
+        "quote": "Source or procurement plan for milk"
+      },
+      "fromRule": "DOC-LIC-MILK-SOURCE"
+    },
+    {
+      "id": "q24",
+      "language": "hinglish",
+      "question": "Kya production supervise karne ke liye technical person rakhna zaroori hai?",
+      "expected": {
+        "file": "regulations-compendium-2021-08-04.pdf",
+        "page": 22,
+        "clause": "Schedule 2, Annexure 3, condition 4",
+        "quote": "Employ at least one technical person to supervise the production process"
+      },
+      "fromRule": "COND-LIC-TECHNICAL-PERSON"
+    },
+    {
+      "id": "q25",
+      "language": "hi",
+      "question": "क्या स्ट्रीट वेंडर्स एक्ट के तहत रजिस्टर्ड वेंडर को अलग FSSAI रजिस्ट्रेशन चाहिए?",
+      "expected": {
+        "file": "gazette-2026-03-10-licensing-amendment.pdf",
+        "page": 4,
+        "clause": "Regulation 2.1.1(7)",
+        "quote": "shall be deemed registered under the Food Safety and Standards Act,2006"
+      },
+      "fromRule": "ESC-REGISTERED-STREET-VENDOR"
+    },
+    {
+      "id": "q26",
+      "language": "hi",
+      "question": "क्या बनाने वाली जगह का रास्ता सीधे रिहायशी इलाके में खुल सकता है?",
+      "expected": {
+        "file": "regulations-compendium-2021-08-04.pdf",
+        "page": 42,
+        "clause": "Schedule 4, Part II, 1.3",
+        "quote": "The manufacturing premise should not have direct access to any residential area"
+      },
+      "fromRule": "COND-LIC-RESIDENTIAL-ACCESS"
+    },
+    {
+      "id": "q27",
+      "language": "hi",
+      "question": "क्या खिड़कियों और दरवाज़ों पर जाली लगाना ज़रूरी है?",
+      "expected": {
+        "file": "regulations-compendium-2021-08-04.pdf",
+        "page": 38,
+        "clause": "Schedule 4, Part I, item 5",
+        "quote": "Windows, doors and other openings shall be fitted with net or screen, as appropriate"
+      },
+      "fromRule": "COND-REG-INSECT-SCREENS"
+    },
+    {
+      "id": "q28",
+      "language": "hi",
+      "question": "लाइसेंस के आवेदन के साथ कौन सी स्व-घोषणा देनी होती है?",
+      "expected": {
+        "file": "regulations-compendium-2021-08-04.pdf",
+        "page": 5,
+        "clause": "Regulation 2.1.3",
+        "quote": "it will be accompanied by a self-attested declaration in the format provided in the Annexure-1"
+      },
+      "fromRule": "DOC-LIC-DECLARATION"
+    },
+    {
+      "id": "q29",
+      "language": "hi",
+      "question": "रीपैकर को निर्माता के NOC की जगह क्या देना होता है?",
+      "expected": {
+        "file": "faq-2022-12-21-licensing.pdf",
+        "page": 18,
+        "clause": "Q120",
+        "quote": "he shall give an undertaking on his letterhead while applying for license"
+      },
+      "fromRule": "DOC-LIC-REPACKER-UNDERTAKING"
+    },
+    {
+      "id": "q30",
+      "language": "hi",
+      "question": "दो राज्यों में यूनिट हों तो क्या हर यूनिट के लिए अलग लाइसेंस चाहिए?",
+      "expected": {
+        "file": "faq-2022-12-21-licensing.pdf",
+        "page": 5,
+        "clause": "Q31",
+        "quote": "A separate license or registration has to be obtained for each unit/premise depending upon that unit's capacity or turnover"
+      },
+      "fromRule": "DOC-LIC-UNIT-LICENCES"
+    }
+  ]
+}

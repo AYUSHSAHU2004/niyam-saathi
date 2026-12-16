@@ -7,7 +7,7 @@ info:
 
     It never decides eligibility. No response here contains a pathway or a requirement status (Hard rule 2).
 
-    `x-phase` is the phase that builds an endpoint. Only `/health` exists after Phase 5. Later phases may refine their
+    `x-phase` is the phase that builds an endpoint. Endpoints up to Phase 10 exist. Later phases may refine their
     endpoints, and must change this file first.
 servers:
   - url: http://localhost:8000
@@ -29,6 +29,9 @@ paths:
     post:
       operationId: searchCorpus
       summary: Find passages in the official material. Used only for explanations and citations.
+      description: |
+        Hybrid search: passages close in meaning (pgvector) and passages sharing words (PostgreSQL full-text search),
+        merged by reciprocal rank fusion. Superseded documents and pages are left out. 503 while the index is being built.
       x-phase: 10
       requestBody:
         required: true
@@ -52,6 +55,8 @@ paths:
                   passages:
                     type: array
                     items: {$ref: "#/components/schemas/Passage"}
+        "503":
+          description: The corpus index is not ready yet
 
   /extract-facts:
     post:

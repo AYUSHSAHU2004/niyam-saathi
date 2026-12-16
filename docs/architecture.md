@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Phase 9. Sessions, profile tracking, the next question, the rules engine, the issue checks and escalation work with typed input. The phases in `CLAUDE.md` build the rest.
+Status: Phase 10. Typed input works end to end in the orchestrator, and the AI service can search the official material. The phases in `CLAUDE.md` build the rest.
 
 ## Components
 
@@ -180,7 +180,20 @@ erDiagram
 The database itself enforces three hard rules: a requirement has exactly one status, it has at least one citation, and a
 provided or verified fact has a source.
 
-The table for corpus passages comes in Phase 10, because its vector size depends on the embedding model.
+## Retrieval
+
+Used only to explain a result and cite the official material, never to decide anything (Hard rule 2).
+
+- `ai-service/app/retrieval/chunks.py` splits each page of `corpus/text` into passages of up to 900 characters, cut at
+  clause headings (such as "Q31", "2.1.3", "List A1" or "Part II"), and keeps the file, page and clause. Superseded
+  documents and pages are left out.
+- `embedders.py` turns text into 384 numbers. `EMBEDDER=fastembed` runs a small multilingual model on the CPU, with no API
+  key. `EMBEDDER=hashing` needs no model, for tests and CI.
+- `store.py` keeps the passages in PostgreSQL, with a pgvector column and a full-text column. The AI service owns these two
+  tables, and rebuilds them when the corpus or the embedder changes. Flyway owns every other table.
+- `search.py` merges the closest passages by meaning and by words with reciprocal rank fusion. `POST /search` returns them.
+
+Recall@5 on 30 development questions is in [eval/retrieval_report.md](../eval/retrieval_report.md).
 
 ## Decisions
 
