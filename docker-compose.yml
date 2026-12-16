@@ -22,10 +22,14 @@ services:
       context: ./ai-service
       additional_contexts:
         corpus: ./corpus
+        rules: ./rules
     environment:
       DATABASE_URL: postgresql://niyam:${POSTGRES_PASSWORD:-niyam_local_only}@postgres:5432/niyam_saathi
       # fastembed downloads a small multilingual model on first start. hashing needs no download.
       EMBEDDER: ${EMBEDDER:-fastembed}
+      # rules (offline phrase list) or claude (set ANTHROPIC_API_KEY in .env)
+      EXTRACTOR: ${EXTRACTOR:-rules}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     volumes:
       - models:/models
     depends_on:

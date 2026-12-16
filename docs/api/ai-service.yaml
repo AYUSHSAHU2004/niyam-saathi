@@ -7,7 +7,7 @@ info:
 
     It never decides eligibility. No response here contains a pathway or a requirement status (Hard rule 2).
 
-    `x-phase` is the phase that builds an endpoint. Endpoints up to Phase 10 exist. Later phases may refine their
+    `x-phase` is the phase that builds an endpoint. Endpoints up to Phase 11 exist. Later phases may refine their
     endpoints, and must change this file first.
 servers:
   - url: http://localhost:8000
@@ -62,7 +62,10 @@ paths:
     post:
       operationId: extractFacts
       summary: Find profile facts in what the user said
-      description: A fact that was not stated is returned with a null value. It is never guessed.
+      description: |
+        A fact that was not stated is returned with a null value. It is never guessed: a value is kept only if it fits
+        the field and its evidenceQuote is in the text. EXTRACTOR=rules uses a fixed phrase list, EXTRACTOR=claude uses
+        Claude with a strict JSON schema. ID numbers in quotes are masked.
       x-phase: 11
       requestBody:
         required: true

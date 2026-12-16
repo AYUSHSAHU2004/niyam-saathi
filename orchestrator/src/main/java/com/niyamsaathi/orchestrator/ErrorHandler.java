@@ -17,6 +17,12 @@ class ErrorHandler {
     record Error(String message) {
     }
 
+    @ExceptionHandler(org.springframework.web.client.RestClientException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    Error aiServiceDown() {
+        return new Error("The AI service could not read the message. Please type the answer to the question instead.");
+    }
+
     @ExceptionHandler
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     Error invalidFact(InvalidFactException e) {

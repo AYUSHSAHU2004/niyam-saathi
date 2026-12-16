@@ -4,3 +4,5 @@ psycopg[binary]==3.3.10
 pgvector==0.5.1
 numpy==2.4.6
 fastembed==0.10.0
+anthropic==2.21.0
+PyYAML==6.0.5

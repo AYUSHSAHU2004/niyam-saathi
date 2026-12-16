@@ -104,6 +104,23 @@ public class SessionController {
         return SessionView.of(sessions.recordUnclear(id, field, request.said(), request.options()));
     }
 
+    record Message(String text) {
+        Message {
+            if (text == null || text.isBlank()) {
+                throw new IllegalArgumentException("text is required");
+            }
+        }
+    }
+
+    record ReplyView(String text, SessionView session) {
+    }
+
+    @PostMapping("/{id}/messages")
+    ReplyView message(@PathVariable UUID id, @RequestBody Message message) {
+        var reply = sessions.handleMessage(id, message.text());
+        return new ReplyView(reply.text(), SessionView.of(reply.session()));
+    }
+
     @GetMapping("/{id}/escalations")
     List<EscalationRepository.Stored> escalations(@PathVariable UUID id) {
         return sessions.escalations(id);

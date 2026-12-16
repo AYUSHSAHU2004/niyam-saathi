@@ -47,9 +47,10 @@ public class SessionService {
     private final EscalationRepository escalations;
     private final RuleBook ruleBook;
     private final Checks checks;
+    private final ExtractionClient extraction;
 
     SessionService(SessionRepository sessions, DeterminationRepository determinations, IssueRepository issues,
-                   EscalationRepository escalations, RuleBook ruleBook,
+                   EscalationRepository escalations, RuleBook ruleBook, ExtractionClient extraction,
                    @Value("${checks.near-threshold-margin}") double nearThresholdMargin,
                    @Value("${checks.min-confidence}") double minConfidence) {
         this.sessions = sessions;
@@ -58,6 +59,35 @@ public class SessionService {
         this.escalations = escalations;
         this.ruleBook = ruleBook;
         this.checks = new Checks(nearThresholdMargin, minConfidence);
+        this.extraction = extraction;
+    }
+
+    /** The reply to one message, and the session after it (docs/api/orchestrator.yaml, Reply). */
+    public record Reply(String text, Session session) {
+    }
+
+    /**
+     * Handles what the user said or typed: a request for a guarantee is escalated and declined, and every fact the AI
+     * service found is recorded as said, with its confidence and words. The rules then run as for any other change. The
+     * reply is the next question, so one question is asked at a time.
+     */
+    public Reply handleMessage(UUID id, String text) {
+        Language language = sessions.get(id).language();
+        boolean guarantee = checkForGuaranteeRequest(id, text);
+
+        var facts = extraction.extract(text, List.copyOf(ruleBook.fields().keySet()));
+        for (var fact : facts) {
+            if (fact.value() != null && !fact.value().isNull() && ruleBook.fields().containsKey(fact.field())) {
+                setFact(id, fact.field(), fact.value(), false, "Said by the user", fact.confidence(), fact.evidenceQuote());
+            }
+        }
+
+        var parts = new ArrayList<String>();
+        if (guarantee) {
+            parts.add(Replies.noGuarantee(language));
+        }
+        parts.add(nextQuestion(id).map(Question::text).orElse(Replies.nothingToAsk(language)));
+        return new Reply(String.join(" ", parts), sessions.get(id));
     }
 
     @Transactional(readOnly = true)

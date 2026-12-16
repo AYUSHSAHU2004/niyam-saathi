@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Phase 10. Typed input works end to end in the orchestrator, and the AI service can search the official material. The phases in `CLAUDE.md` build the rest.
+Status: Phase 11. Typed and spoken-as-text input work end to end. The AI service searches the official material and finds facts in what the user says. The phases in `CLAUDE.md` build the rest.
 
 ## Components
 
@@ -194,6 +194,17 @@ Used only to explain a result and cite the official material, never to decide an
 - `search.py` merges the closest passages by meaning and by words with reciprocal rank fusion. `POST /search` returns them.
 
 Recall@5 on 30 development questions is in [eval/retrieval_report.md](../eval/retrieval_report.md).
+
+## Fact extraction
+
+`POST /sessions/{id}/messages` sends what the user said to the AI service, which returns facts only: a value, its confidence and
+the exact words that state it. `EXTRACTOR=rules` uses a fixed list of Hindi, Hinglish and English phrases with no model;
+`EXTRACTOR=claude` asks Claude (`claude-opus-5-5`) for a strict JSON schema built from `fields.yaml`. Either way, every value is
+checked: it must fit its field, and its words must be in what was said, otherwise it is null. Amounts such as "dedh crore" are
+turned into rupees from the user's own words. ID numbers in quotes are masked. The orchestrator records each fact as said, so a
+critical fact is still read back before the rules use it, and a request for an approval guarantee is declined and escalated.
+
+The 20 code-mixed test utterances are in [eval/extraction_utterances.json](../eval/extraction_utterances.json).
 
 ## Decisions
 

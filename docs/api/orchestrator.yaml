@@ -8,7 +8,7 @@ info:
     Pathways and requirement statuses come only from the rules engine (Hard rule 2). Nothing is ever submitted to an
     authority, and every mock output is marked "MOCK — NOT SUBMITTED" (Hard rule 4).
 
-    `x-phase` is the phase that builds an endpoint. Endpoints up to Phase 9 exist. Later phases may refine their
+    `x-phase` is the phase that builds an endpoint. Endpoints up to Phase 11 exist. Later phases may refine their
     endpoints, and must change this file first.
 servers:
   - url: http://localhost:8080
@@ -260,6 +260,10 @@ paths:
     post:
       operationId: sendMessage
       summary: Send what the user typed or said
+      description: |
+        The AI service finds the facts in it (POST /extract-facts). Each one is recorded as said, with its confidence and
+        words, so a critical fact is still read back before it counts. A request for an approval guarantee is escalated
+        and declined. The reply asks the next question. 503 if the AI service cannot be reached.
       x-phase: 11
       requestBody:
         required: true
@@ -277,6 +281,11 @@ paths:
             application/json:
               schema: {$ref: "#/components/schemas/Reply"}
         "404": {$ref: "#/components/responses/NotFound"}
+        "503":
+          description: The AI service could not be reached
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
 
   /sessions/{sessionId}/documents:
     parameters:
