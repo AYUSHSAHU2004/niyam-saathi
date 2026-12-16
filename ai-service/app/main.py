@@ -7,8 +7,11 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from .explanation.explainers import TemplateExplainer
+from .explanation.guard import Blocked
 from .extraction.facts import fields
 from .extraction.rules_extractor import RulesExtractor
 from .retrieval.chunks import corpus_chunks
@@ -19,6 +22,7 @@ from .retrieval.store import Store
 log = logging.getLogger(__name__)
 search: Search | None = None
 extractor = None
+explainer = None
 
 
 def choose_extractor():
@@ -30,6 +34,17 @@ def choose_extractor():
     if choice == "rules":
         return RulesExtractor()
     raise ValueError(f"Unknown EXTRACTOR {choice!r}: use rules or claude")
+
+
+def choose_explainer():
+    """EXPLAINER=template (fixed sentences, the default) or claude (needs Anthropic credentials)."""
+    choice = os.environ.get("EXPLAINER", "template")
+    if choice == "claude":
+        from .explanation.explainers import ClaudeExplainer
+        return ClaudeExplainer()
+    if choice == "template":
+        return TemplateExplainer()
+    raise ValueError(f"Unknown EXPLAINER {choice!r}: use template or claude")
 
 
 def build_index() -> None:
@@ -46,8 +61,9 @@ def build_index() -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    global extractor
+    global extractor, explainer
     extractor = choose_extractor()
+    explainer = choose_explainer()
     if os.environ.get("DATABASE_URL"):
         threading.Thread(target=build_index, daemon=True).start()
     yield
@@ -119,4 +135,57 @@ def extract_facts(request: ExtractRequest) -> ExtractResponse:
     return ExtractResponse(
         facts=[ExtractedFact(field=f.field, value=f.value, confidence=f.confidence, evidenceQuote=f.evidence_quote) for f in found],
         model=ModelInfo(provider="anthropic" if chosen.name.startswith("claude") else "rules", name=chosen.name))
+
+
+class CitationModel(BaseModel):
+    file: str
+    page: int = Field(ge=1)
+    clause: str | None = None
+    quote: str
+
+
+class RequirementModel(BaseModel):
+    ruleId: str
+    status: str
+    explanation: str
+    citations: list[CitationModel]
+    met: str | None = None
+    waitingFor: list[str] = []
+
+
+class DeterminationModel(BaseModel):
+    pathway: str | None
+    requirements: list[RequirementModel]
+
+
+class ExplainRequest(BaseModel):
+    language: str = Field(pattern="^(hi|hinglish)$")
+    determination: DeterminationModel
+    passages: list[Passage] = []
+
+
+class ClaimModel(BaseModel):
+    text: str
+    citations: list[CitationModel]
+
+
+class ExplainResponse(BaseModel):
+    claims: list[ClaimModel]
+    model: ModelInfo
+
+
+@app.post("/explain", response_model=ExplainResponse)
+def explain(request: ExplainRequest):
+    """The determination in simple words. Blocked output is never returned: 422 says why it was blocked."""
+    chosen = explainer or choose_explainer()
+    try:
+        claims = chosen.explain(request.language, request.determination.model_dump(),
+                                [p.model_dump() for p in request.passages])
+    except Blocked as blocked:
+        return JSONResponse(status_code=422, content={"message": "The explanation was blocked by the safety check",
+                                                      "reasons": blocked.reasons})
+    return ExplainResponse(
+        claims=[ClaimModel(text=c.text, citations=[CitationModel(file=x.file, page=x.page, clause=x.clause, quote=x.quote)
+                                                   for x in c.citations]) for c in claims],
+        model=ModelInfo(provider="anthropic" if chosen.name.startswith("claude") else "template", name=chosen.name))
 

@@ -3,7 +3,7 @@
 A voice-first guide that helps a fictional Indian food business find the right FSSAI pathway: basic registration, state
 licence or central licence. It never submits anything, and it never claims approval.
 
-Status: Phase 10 of 21. The API tracks the facts of a business, finds conflicts and unclear answers, picks the next question, runs the rules engine after every change, and escalates what it must not guess. The AI service searches the official material for citations and finds facts in what the user says. The conversation page is not built yet.
+Status: Phase 10 of 21. The API tracks the facts of a business, finds conflicts and unclear answers, picks the next question, runs the rules engine after every change, and escalates what it must not guess. The AI service searches the official material for citations finds facts in what the user says, and explains results with a citation on every claim. The conversation page is not built yet.
 
 ## Run it
 

@@ -29,6 +29,8 @@ services:
       EMBEDDER: ${EMBEDDER:-fastembed}
       # rules (offline phrase list) or claude (set ANTHROPIC_API_KEY in .env)
       EXTRACTOR: ${EXTRACTOR:-rules}
+      # template (fixed sentences) or claude
+      EXPLAINER: ${EXPLAINER:-template}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     volumes:
       - models:/models

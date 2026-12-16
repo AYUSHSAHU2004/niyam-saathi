@@ -7,7 +7,7 @@ info:
 
     It never decides eligibility. No response here contains a pathway or a requirement status (Hard rule 2).
 
-    `x-phase` is the phase that builds an endpoint. Endpoints up to Phase 11 exist. Later phases may refine their
+    `x-phase` is the phase that builds an endpoint. Endpoints up to Phase 12 exist. Later phases may refine their
     endpoints, and must change this file first.
 servers:
   - url: http://localhost:8000
@@ -139,7 +139,10 @@ paths:
                           items: {$ref: "#/components/schemas/Citation"}
                   model: {$ref: "#/components/schemas/ModelInfo"}
         "422":
-          description: The generated text was blocked by the safety check
+          description: |
+            The generated text was blocked by the safety check: it promised approval, compliance or a guarantee, had a
+            claim without a citation or with a citation it was not given, or went against the rules engine. reasons lists each
+            problem. EXPLAINER=template writes fixed sentences, EXPLAINER=claude asks Claude.
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Error"}

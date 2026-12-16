@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Phase 11. Typed and spoken-as-text input work end to end. The AI service searches the official material and finds facts in what the user says. The phases in `CLAUDE.md` build the rest.
+Status: Phase 12. Typed and spoken-as-text input work end to end. The AI service searches the official material, finds facts in what the user says, and explains results with a citation on every claim. The phases in `CLAUDE.md` build the rest.
 
 ## Components
 
@@ -205,6 +205,16 @@ turned into rupees from the user's own words. ID numbers in quotes are masked. T
 critical fact is still read back before the rules use it, and a request for an approval guarantee is declined and escalated.
 
 The 20 code-mixed test utterances are in [eval/extraction_utterances.json](../eval/extraction_utterances.json).
+
+## Explanations
+
+`POST /explain` in the AI service puts a finished determination into simple Hindi or Hinglish. `EXPLAINER=template` writes
+fixed sentences from the result; `EXPLAINER=claude` asks Claude for claims tied to numbered sources. Either way, the result goes
+through `explanation/guard.py` and is blocked (422, never shown) if any claim:
+
+- says the business is approved, compliant or certified, or promises an outcome, in English, Hinglish or Hindi (Hard rule 4)
+- has no citation, or cites a page or quote it was not given (Hard rule 3)
+- names a pathway the rules engine did not give, unless a rule for that pathway is still open (Hard rule 2)
 
 ## Decisions
 
