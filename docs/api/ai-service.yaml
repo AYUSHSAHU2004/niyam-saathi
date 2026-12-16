@@ -7,7 +7,7 @@ info:
 
     It never decides eligibility. No response here contains a pathway or a requirement status (Hard rule 2).
 
-    `x-phase` is the phase that builds an endpoint. Endpoints up to Phase 12 exist. Later phases may refine their
+    `x-phase` is the phase that builds an endpoint. Endpoints up to Phase 13 exist. Later phases may refine their
     endpoints, and must change this file first.
 servers:
   - url: http://localhost:8000
@@ -151,7 +151,9 @@ paths:
     post:
       operationId: readDocument
       summary: Read the fields of an uploaded fake or test document
-      description: ID numbers are masked before they are returned.
+      description: |
+        Fake or test documents only. A PDF's text layer is used when it has one; a scan or a photo goes through OCR. The
+        file is never stored. ID numbers are masked. unreadable means too little text or a mean OCR score below 0.6.
       x-phase: 13
       requestBody:
         required: true
@@ -170,14 +172,20 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [readable, facts, model]
+                required: [readable, issuedOn, expiresOn, address, facts, model]
                 properties:
                   readable: {type: boolean}
+                  issuedOn: {type: ["string", "null"], format: date}
                   expiresOn: {type: ["string", "null"], format: date}
+                  address: {type: ["string", "null"], description: "The address on the document, if it has a label"}
                   facts:
                     type: array
                     items: {$ref: "#/components/schemas/ExtractedFact"}
                   model: {$ref: "#/components/schemas/ModelInfo"}
+        "413":
+          description: The file is larger than 10 MB
+        "415":
+          description: Not a readable PDF, PNG or JPEG
 
   /transcribe:
     post:

@@ -6,10 +6,12 @@ import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from .documents.fields import read_fields
+from .documents.reader import Unsupported, read
 from .explanation.explainers import TemplateExplainer
 from .explanation.guard import Blocked
 from .extraction.facts import fields
@@ -188,4 +190,37 @@ def explain(request: ExplainRequest):
         claims=[ClaimModel(text=c.text, citations=[CitationModel(file=x.file, page=x.page, clause=x.clause, quote=x.quote)
                                                    for x in c.citations]) for c in claims],
         model=ModelInfo(provider="anthropic" if chosen.name.startswith("claude") else "template", name=chosen.name))
+
+
+MAX_DOCUMENT_BYTES = 10 * 1024 * 1024
+
+
+class DocumentReading(BaseModel):
+    readable: bool
+    issuedOn: str | None
+    expiresOn: str | None
+    address: str | None
+    facts: list[ExtractedFact]
+    model: ModelInfo
+
+
+@app.post("/read-document")
+async def read_document(file: UploadFile = File(...), documentType: str = Form(...)) -> DocumentReading:
+    """What a fake or test document says. The file is read in memory and never stored. ID numbers are masked."""
+    data = await file.read()
+    if len(data) > MAX_DOCUMENT_BYTES:
+        raise HTTPException(status_code=413, detail="The file is larger than 10 MB")
+    try:
+        text = read(data, file.content_type or "")
+    except Unsupported as error:
+        raise HTTPException(status_code=415, detail=str(error))
+    reading = read_fields(text, documentType)
+    return DocumentReading(
+        readable=reading.readable,
+        issuedOn=reading.issued_on.isoformat() if reading.issued_on else None,
+        expiresOn=reading.expires_on.isoformat() if reading.expires_on else None,
+        address=reading.address,
+        facts=[ExtractedFact(field=f.field, value=f.value, confidence=f.confidence, evidenceQuote=f.evidence_quote)
+               for f in reading.facts],
+        model=ModelInfo(provider="ocr" if text.method == "ocr" else "pdf", name="rapidocr" if text.method == "ocr" else "pdfium"))
 

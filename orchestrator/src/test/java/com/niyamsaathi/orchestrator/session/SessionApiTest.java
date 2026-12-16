@@ -414,7 +414,7 @@ class SessionApiTest {
                         entry.getKey().getPatternValues().iterator().next()))
                 .toList();
 
-        assertThat(built).hasSize(11).allMatch(documented::contains);
+        assertThat(built).hasSize(12).allMatch(documented::contains);
     }
 
     /** Such as "get /sessions/{}". The contract and the code may name a path parameter differently. */

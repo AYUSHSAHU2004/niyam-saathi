@@ -8,7 +8,7 @@ info:
     Pathways and requirement statuses come only from the rules engine (Hard rule 2). Nothing is ever submitted to an
     authority, and every mock output is marked "MOCK — NOT SUBMITTED" (Hard rule 4).
 
-    `x-phase` is the phase that builds an endpoint. Endpoints up to Phase 11 exist. Later phases may refine their
+    `x-phase` is the phase that builds an endpoint. Endpoints up to Phase 13 exist. Later phases may refine their
     endpoints, and must change this file first.
 servers:
   - url: http://localhost:8080
@@ -293,6 +293,11 @@ paths:
     post:
       operationId: uploadDocument
       summary: Upload a fake or test document
+      description: |
+        The AI service reads it (POST /read-document); the file itself is never stored. Its facts are recorded with the
+        source document, so a value that differs from the user's is a conflict. A photo ID and a premises proof are
+        compared by address. Issues: unreadable, expired, a utility bill older than 3 months, or a rent agreement valid
+        for less than 6 more months (advisory of 12 April 2024, page 1). ID numbers are masked.
       x-phase: 13
       requestBody:
         required: true
@@ -312,6 +317,11 @@ paths:
               schema: {$ref: "#/components/schemas/Document"}
         "400": {$ref: "#/components/responses/BadRequest"}
         "404": {$ref: "#/components/responses/NotFound"}
+        "503":
+          description: The AI service could not read the document
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
 
   /sessions/{sessionId}/audio:
     parameters:

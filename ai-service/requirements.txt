@@ -6,3 +6,7 @@ numpy==2.4.6
 fastembed==0.10.0
 anthropic==2.21.0
 PyYAML==6.0.5
+python-multipart==0.0.34
+pypdfium2==5.15.2
+rapidocr-onnxruntime==1.4.4
+pillow==13.0.0

@@ -7,6 +7,10 @@ spring:
     password: ${DB_PASSWORD:niyam_local_only}
     hikari:
       connection-timeout: 3000
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
   jackson:
     deserialization:
       fail-on-null-for-primitives: true

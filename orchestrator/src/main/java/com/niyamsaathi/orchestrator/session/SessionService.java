@@ -1,6 +1,8 @@
 package com.niyamsaathi.orchestrator.session;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -14,6 +16,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.niyamsaathi.orchestrator.determination.Determination;
 import com.niyamsaathi.orchestrator.determination.Diff;
 import com.niyamsaathi.orchestrator.determination.Engine;
+import com.niyamsaathi.orchestrator.documents.DocumentChecks;
+import com.niyamsaathi.orchestrator.documents.DocumentClient;
+import com.niyamsaathi.orchestrator.documents.DocumentRepository;
 import com.niyamsaathi.orchestrator.escalation.Escalation;
 import com.niyamsaathi.orchestrator.escalation.Escalations;
 import com.niyamsaathi.orchestrator.escalation.GuaranteeRequest;
@@ -48,9 +53,13 @@ public class SessionService {
     private final RuleBook ruleBook;
     private final Checks checks;
     private final ExtractionClient extraction;
+    private final DocumentClient documentReader;
+    private final DocumentRepository documents;
+    private final Clock clock;
 
     SessionService(SessionRepository sessions, DeterminationRepository determinations, IssueRepository issues,
                    EscalationRepository escalations, RuleBook ruleBook, ExtractionClient extraction,
+                   DocumentClient documentReader, DocumentRepository documents, Clock clock,
                    @Value("${checks.near-threshold-margin}") double nearThresholdMargin,
                    @Value("${checks.min-confidence}") double minConfidence) {
         this.sessions = sessions;
@@ -60,6 +69,56 @@ public class SessionService {
         this.ruleBook = ruleBook;
         this.checks = new Checks(nearThresholdMargin, minConfidence);
         this.extraction = extraction;
+        this.documentReader = documentReader;
+        this.documents = documents;
+        this.clock = clock;
+    }
+
+    /** What was read from one document (docs/api/orchestrator.yaml, Document). */
+    public record DocumentView(String type, Map<String, Object> extractedFields, List<String> issues) {
+    }
+
+    private static final List<String> ADDRESS_PROOFS = List.of("premises_proof", "business_address_proof");
+
+    /**
+     * Reads a fake or test document, checks it, and records what it says with the source "document". The file is passed
+     * to the AI service and never stored. A photo ID and a premises proof are compared by address.
+     */
+    public DocumentView uploadDocument(UUID id, String type, byte[] file, String contentType) {
+        if (!ruleBook.documents().containsKey(type)) {
+            throw new InvalidFactException("type must be one of the documents in rules.yaml");
+        }
+        sessions.get(id);
+        DocumentClient.Reading reading = documentReader.read(type, file, contentType);
+        var issuesFound = DocumentChecks.issues(type, reading, LocalDate.now(clock));
+
+        var extracted = new LinkedHashMap<String, Object>();
+        extracted.put("issuedOn", reading.issuedOn());
+        extracted.put("expiresOn", reading.expiresOn());
+        extracted.put("address", reading.address() == null ? null : IdMask.mask(reading.address()));
+        extracted.put("facts", reading.facts().stream().filter(fact -> fact.value() != null && !fact.value().isNull())
+                .map(fact -> Map.of("field", fact.field(), "value", fact.value())).toList());
+        documents.save(id, type, extracted, issuesFound);
+
+        if (reading.readable()) {
+            var claims = new LinkedHashMap<String, Claim>();
+            for (var fact : reading.facts()) {
+                if (fact.value() != null && !fact.value().isNull() && ruleBook.fields().containsKey(fact.field())) {
+                    claims.put(fact.field(), new Claim(ruleBook.read(fact.field(), fact.value()), FactSource.DOCUMENT,
+                            fact.confidence(), fact.evidenceQuote() == null ? null : IdMask.mask(fact.evidenceQuote())));
+                }
+            }
+            if (!claims.isEmpty()) {
+                record(id, claims, "Read from the " + ruleBook.documents().get(type).toLowerCase());
+            }
+            boolean addressDocument = type.equals("photo_id") || ADDRESS_PROOFS.contains(type);
+            var idAddress = documents.latestAddress(id, List.of("photo_id"));
+            var premisesAddress = documents.latestAddress(id, ADDRESS_PROOFS);
+            if (addressDocument && idAddress.isPresent() && premisesAddress.isPresent()) {
+                compareAddresses(id, idAddress.get(), premisesAddress.get());
+            }
+        }
+        return new DocumentView(type, extracted, issuesFound);
     }
 
     /** The reply to one message, and the session after it (docs/api/orchestrator.yaml, Reply). */

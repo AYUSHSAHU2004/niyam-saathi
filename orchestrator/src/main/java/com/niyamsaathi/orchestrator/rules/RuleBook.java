@@ -17,8 +17,9 @@ import org.yaml.snakeyaml.Yaml;
  *
  * @param pathwayOrder highest first
  * @param fields       by name, in the order of fields.yaml
+ * @param documents    document types with their English names
  */
-public record RuleBook(List<String> pathwayOrder, List<Rule> rules, Map<String, Field> fields) {
+public record RuleBook(List<String> pathwayOrder, List<Rule> rules, Map<String, Field> fields, Map<String, String> documents) {
 
     public Field field(String name) {
         Field field = fields.get(name);
@@ -53,7 +54,9 @@ public record RuleBook(List<String> pathwayOrder, List<Rule> rules, Map<String, 
                     (Boolean) field.get("critical"), (Map<String, Map<String, String>>) field.getOrDefault("values", Map.of()),
                     (Map<String, String>) field.get("question")));
         }
-        return new RuleBook((List<String>) rulesFile.get("pathwayOrder"), rules, fields);
+        var documents = new LinkedHashMap<String, String>();
+        ((Map<String, Map<String, String>>) rulesFile.get("documents")).forEach((key, names) -> documents.put(key, names.get("en")));
+        return new RuleBook((List<String>) rulesFile.get("pathwayOrder"), rules, fields, documents);
     }
 
     @SuppressWarnings("unchecked")

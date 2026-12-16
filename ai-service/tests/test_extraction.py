@@ -72,6 +72,7 @@ def test_a_value_that_does_not_fit_the_field_is_dropped(name, value):
 
 def test_quotes_never_carry_id_numbers():
     assert mask("PAN ABCDE1234F, Aadhaar 1234 5678 9012") == "PAN [ID removed], Aadhaar [ID removed]"
+    assert mask("PAN:AAAAAO00OA") == "PAN:[ID removed]"  # as OCR reads it
 
 
 def test_pathway_is_not_a_field_anyone_can_extract():

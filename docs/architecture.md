@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Phase 12. Typed and spoken-as-text input work end to end. The AI service searches the official material, finds facts in what the user says, and explains results with a citation on every claim. The phases in `CLAUDE.md` build the rest.
+Status: Phase 13. Typed and spoken-as-text input and fake documents work end to end. The AI service searches the official material, finds facts in what the user says and in documents, and explains results with a citation on every claim. The phases in `CLAUDE.md` build the rest.
 
 ## Components
 
@@ -215,6 +215,20 @@ through `explanation/guard.py` and is blocked (422, never shown) if any claim:
 - says the business is approved, compliant or certified, or promises an outcome, in English, Hinglish or Hindi (Hard rule 4)
 - has no citation, or cites a page or quote it was not given (Hard rule 3)
 - names a pathway the rules engine did not give, unless a rule for that pathway is still open (Hard rule 2)
+
+## Documents
+
+Fake or test documents only. `POST /sessions/{id}/documents` passes the file to the AI service and never stores it.
+`POST /read-document` uses a PDF's text layer when it has one, and OCR (rapidocr, offline) for scans and photos. Small photos
+are enlarged first, because OCR misreads small digits. It reads the issue date, expiry date and address only next to their
+labels, plus PAN and turnover. ID numbers are masked, including a PAN that OCR misread.
+
+The orchestrator then:
+
+- flags `unreadable`, `expired`, a utility bill `older_than_3_months` and a rent agreement `valid_less_than_6_months`. The two
+  limits come from the advisory of 12 April 2024 that `rules.yaml` cites for proof of premises.
+- records the document's facts with the source `document`, so a value that differs from the user's is a normal conflict
+- compares the photo ID's address with the premises proof's, using the Phase 8 address comparison
 
 ## Decisions
 

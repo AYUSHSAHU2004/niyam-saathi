@@ -15,7 +15,8 @@ import yaml
 
 from . import amounts
 
-PAN = re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b", re.IGNORECASE)
+# OCR reads digits as look-alike letters ("AAAAAO00OA"), so those count too: a misread PAN must still be masked
+PAN = re.compile(r"\b[A-Z]{5}\s?[0-9OIlS]{4}\s?[A-Z]\b", re.IGNORECASE)
 LONG_NUMBER = re.compile(r"\b\d(?:[ -]?\d){11,}\b")  # Aadhaar, FSSAI licence numbers
 
 
